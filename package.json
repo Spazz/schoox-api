@@ -23,6 +23,7 @@
     "axios": "^1.4.0"
   },
   "scripts": {
-    "test": "node --test tests/core.test.js tests/fixes.test.js tests/org-structure.test.js"
+    "test": "node --test tests/core.test.js tests/fixes.test.js tests/org-structure.test.js tests/endpoints.test.js tests/existing.test.js",
+    "test:live": "node --test tests/live.test.js"
   }
 }

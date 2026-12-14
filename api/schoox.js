@@ -43,6 +43,7 @@ class Schoox {
 		this.aboves = require('./calls/aboves')(this);
 		this.jobs = require('./calls/jobs')(this);
 		this.types = require('./calls/types')(this);
+		this.skills = require('./calls/skills')(this);
 	}
 
 	/**

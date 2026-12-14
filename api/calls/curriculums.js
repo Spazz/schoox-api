@@ -185,5 +185,66 @@ module.exports = function (schoox) {
     },
 
     //#endregion
+
+    //#region GET /curriculums/courses
+
+    /**
+     * Returns which Courses belong to which Learning Paths, one row per Learning Path and Course pair.
+     * Rows are ordered by curriculum_id, then course_id. Page until a response returns fewer than limit rows.
+     *
+     * @param {Object}     [options]                Optional parameters.
+     * @param {number}     [options.start]          Starting position, a row offset. Default 0.
+     * @param {number}     [options.limit]          Number of pairs to return per request, up to a maximum of 1,000. Default 100.
+     * @param {string}     [options.status]         Status of the Learning Paths. Available values "active", "archived". Default is "active".
+     * @param {number}     [options.courseId]       Return only the pairs of this Course.
+     * @param {number}     [options.curriculumId]   Return only the pairs of this Learning Path.
+     * @param {Function}   callback                 Callback function to handle the response.
+     * @param {string}     callback.error           Error message if any.
+     * @param {Array}      callback.body            Response body containing the Learning Path and Course pairs.
+     */
+
+    listCurriculumCourses: function (options, callback) {
+      options = options || {};
+
+      const req = {
+        start: options.start,
+        limit: options.limit,
+        status: options.status,
+        courseId: options.courseId,
+        curriculumId: options.curriculumId,
+      };
+
+      schoox._get(`curriculums/courses`, req, function (error, body) {
+        callback(error, body);
+      });
+    },
+    //#endregion
+
+    //#region PUT /curriculums/:curriculumid/obligeToRetake
+
+    /**
+     * Obliges a set of users to retake a Learning Path. You can send up to 10 user IDs per call.
+     *
+     * @param {string}     curriculumId                     The ID of the curriculum.
+     * @param {Object}     requestObject                    Request object schema.
+     * @param {Array}      requestObject.users              Required, array of user IDs (max. 10).
+     * @param {string}     [requestObject.due_date]         Due date, e.g. "29-10-2024".
+     * @param {string}     [requestObject.message]          Message for the users obliged to retake the Learning Path.
+     * @param {Function}   callback                         Callback function to handle the response.
+     * @param {string}     callback.error                   Error message if any.
+     * @param {Object}     callback.body                    Response body containing the result of the operation.
+     */
+
+    obligeToRetakeCurriculum: function (curriculumId, requestObject, callback) {
+      schoox._put(
+        `curriculums/${curriculumId}/obligeToRetake`,
+        {},
+        requestObject,
+        function (error, body) {
+          callback(error, body);
+        }
+      );
+    },
+    //#endregion
   };
 };

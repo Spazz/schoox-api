@@ -129,8 +129,7 @@ module.exports = function (schoox) {
 			//TODO: How do I return an error if information isn't provided?
 			// I do this by returning callback(" <field name missing> missing");
 
-			//TODO: Add a check to determine if this is a bulk upload or a single upload and then run the appropriate endpoint.
-			//TODO: Add additional method, inviteUser, which just makes a call to createUser. Might have to add additional logic here to check for that.
+			// For several users at once use createBulkUsers. To invite instead, use inviteUser or inviteBulkUsers.
 
 			schoox._post('users', {}, userDetails, function (error, body) {
 				callback(error, body);
@@ -375,6 +374,285 @@ module.exports = function (schoox) {
 			schoox._get(`users/${eventid}/events`, users, function (error, body) {
 				callback(error, body);
 			});
+		},
+		//#endregion
+
+		//#region POST /users/bulk
+		/**
+		 * Creates and adds multiple users (maximum of 10) to the academy via a single request.
+		 * Each user takes the same fields as createandAddUser. If a password is left out, that user is added through an academy invitation.
+		 *
+		 * @param {Array}       users                   Array of user objects, e.g. [{ firstname, lastname, roles, email, above_ids, unit_ids, jobs }, ...]
+		 * @param {Function}    callback                Callback function to handle the response.
+		 * @param {string}      callback.error          Error message if any.
+		 * @param {Object}      callback.body           Response body containing the created users.
+		 */
+		createBulkUsers: function (users, callback) {
+			schoox._post('users/bulk', {}, users, function (error, body) {
+				callback(error, body);
+			});
+		},
+		//#endregion
+
+		//#region POST /users/invite
+		/**
+		 * Adds a user through an academy invitation. An email is mandatory.
+		 *
+		 * @param {Object}      userDetails                 Details of the user to invite.
+		 * @param {string}      userDetails.firstname       Required, first name of the user.
+		 * @param {string}      userDetails.lastname        Required, last name of the user.
+		 * @param {Array}       userDetails.roles           Required, roles of the user, e.g. ["employee"].
+		 * @param {string}      userDetails.email           Email of the user.
+		 * @param {Array}       [userDetails.above_ids]     Above Unit IDs to assign to the user.
+		 * @param {Array}       [userDetails.unit_ids]      Unit IDs to assign to the user.
+		 * @param {Array}       [userDetails.jobs]          Jobs to assign, e.g. [{ unit_id: 4, jobs: [2455] }, { above_id: 18, jobs: [1] }]
+		 * @param {Function}    callback                    Callback function to handle the response.
+		 * @param {string}      callback.error              Error message if any.
+		 * @param {Object}      callback.body               Response body containing the invited user.
+		 */
+		inviteUser: function (userDetails, callback) {
+			schoox._post('users/invite', {}, userDetails, function (error, body) {
+				callback(error, body);
+			});
+		},
+		//#endregion
+
+		//#region POST /users/bulk/invite
+		/**
+		 * Adds multiple users through academy invitations via a single request.
+		 *
+		 * @param {Array}       users                   Array of user objects, each with the same fields as inviteUser.
+		 * @param {Function}    callback                Callback function to handle the response.
+		 * @param {string}      callback.error          Error message if any.
+		 * @param {Object}      callback.body           Response body containing the invited users.
+		 */
+		inviteBulkUsers: function (users, callback) {
+			schoox._post('users/bulk/invite', {}, users, function (error, body) {
+				callback(error, body);
+			});
+		},
+		//#endregion
+
+		//#region DELETE /users/:userid/units/:unitid
+		/**
+		 * Removes a Unit from a given User.
+		 *
+		 * @param {string}      userId                  The ID of the user.
+		 * @param {string}      unitId                  The ID of the unit, or its title.
+		 * @param {Object}      [options]               Optional parameters.
+		 * @param {boolean}     [options.title]         Sets whether the unitId given is the title of the Unit. By default, the value is "false".
+		 * @param {boolean}     [options.external_id]   Sets whether the userId given is the external_id of the User. By default, the value is "false".
+		 * @param {Function}    callback                Callback function to handle the response.
+		 * @param {string}      callback.error          Error message if any.
+		 * @param {Object}      callback.body           Response body. Empty on success (204).
+		 */
+		removeUnitFromUser: function (userId, unitId, options, callback) {
+			options = options || {};
+
+			const req = {
+				title: options.title,
+				external_id: options.external_id,
+			};
+
+			schoox._delete(
+				`users/${userId}/units/${unitId}`,
+				req,
+				function (error, body) {
+					callback(error, body);
+				}
+			);
+		},
+		//#endregion
+
+		//#region DELETE /users/:userid/aboves/:aboveid
+		/**
+		 * Removes an Above Unit from a given User.
+		 *
+		 * @param {string}      userId                  The ID of the user.
+		 * @param {string}      aboveId                 The ID of the above unit, or its title.
+		 * @param {Object}      [options]               Optional parameters.
+		 * @param {boolean}     [options.title]         Sets whether the aboveId given is the title of the Above Unit. By default, the value is "false".
+		 * @param {boolean}     [options.external_id]   Sets whether the userId given is the external_id of the User. By default, the value is "false".
+		 * @param {Function}    callback                Callback function to handle the response.
+		 * @param {string}      callback.error          Error message if any.
+		 * @param {Object}      callback.body           Response body containing the result of the operation.
+		 */
+		removeAboveUnitFromUser: function (userId, aboveId, options, callback) {
+			options = options || {};
+
+			const req = {
+				title: options.title,
+				external_id: options.external_id,
+			};
+
+			schoox._delete(
+				`users/${userId}/aboves/${aboveId}`,
+				req,
+				function (error, body) {
+					callback(error, body);
+				}
+			);
+		},
+		//#endregion
+
+		//#region PUT /users/:userid/courses
+		/**
+		 * Assigns one or more courses (max. 10/request) to a user.
+		 *
+		 * @param {string}      userId                          The ID of the user, or their external ID.
+		 * @param {Object}      [options]                       Optional parameters.
+		 * @param {boolean}     [options.external_id]           Sets whether the userId given is the external_id of the User. By default, the value is "false".
+		 * @param {Object}      requestObject                   Request object schema.
+		 * @param {Array}       requestObject.courses           Required, course IDs to assign.
+		 * @param {number}      [requestObject.dueDays]         Days until the assignment is due.
+		 * @param {string}      [requestObject.message]         Message sent to the user.
+		 * @param {Function}    callback                        Callback function to handle the response.
+		 * @param {string}      callback.error                  Error message if any.
+		 * @param {Object}      callback.body                   Response body. Empty on success (204).
+		 */
+		assignCourses: function (userId, options, requestObject, callback) {
+			options = options || {};
+
+			const req = {
+				external_id: options.external_id,
+			};
+
+			schoox._put(
+				`users/${userId}/courses`,
+				req,
+				requestObject,
+				function (error, body) {
+					callback(error, body);
+				}
+			);
+		},
+		//#endregion
+
+		//#region PUT /users/:userid/coursesUnassign
+		/**
+		 * Unassigns one or more courses (max. 10/request) from a user.
+		 *
+		 * @param {string}      userId                          The ID of the user, or their external ID.
+		 * @param {Object}      [options]                       Optional parameters.
+		 * @param {boolean}     [options.external_id]           Sets whether the userId given is the external_id of the User. By default, the value is "false".
+		 * @param {Object}      requestObject                   Request object schema.
+		 * @param {Array}       requestObject.courses           Required, course IDs to unassign.
+		 * @param {Function}    callback                        Callback function to handle the response.
+		 * @param {string}      callback.error                  Error message if any.
+		 * @param {Object}      callback.body                   Response body. Empty on success (204).
+		 */
+		unassignCourses: function (userId, options, requestObject, callback) {
+			options = options || {};
+
+			const req = {
+				external_id: options.external_id,
+			};
+
+			schoox._put(
+				`users/${userId}/coursesUnassign`,
+				req,
+				requestObject,
+				function (error, body) {
+					callback(error, body);
+				}
+			);
+		},
+		//#endregion
+
+		//#region PUT /users/:userid/curricula
+		/**
+		 * Assigns one or more Learning Paths (max. 10/request) to a user.
+		 *
+		 * @param {string}      userId                          The ID of the user, or their external ID.
+		 * @param {Object}      [options]                       Optional parameters.
+		 * @param {boolean}     [options.external_id]           Sets whether the userId given is the external_id of the User. By default, the value is "false".
+		 * @param {Object}      requestObject                   Request object schema.
+		 * @param {Array}       requestObject.curricula         Required, curriculum IDs to assign.
+		 * @param {number}      [requestObject.dueDays]         Days until the assignment is due.
+		 * @param {string}      [requestObject.message]         Message sent to the user.
+		 * @param {Function}    callback                        Callback function to handle the response.
+		 * @param {string}      callback.error                  Error message if any.
+		 * @param {Object}      callback.body                   Response body. Empty on success (204).
+		 */
+		assignCurricula: function (userId, options, requestObject, callback) {
+			options = options || {};
+
+			const req = {
+				external_id: options.external_id,
+			};
+
+			schoox._put(
+				`users/${userId}/curricula`,
+				req,
+				requestObject,
+				function (error, body) {
+					callback(error, body);
+				}
+			);
+		},
+		//#endregion
+
+		//#region PUT /users/:userid/curriculaUnassign
+		/**
+		 * Unassigns one or more Learning Paths (max. 10/request) from a user.
+		 *
+		 * @param {string}      userId                          The ID of the user, or their external ID.
+		 * @param {Object}      [options]                       Optional parameters.
+		 * @param {boolean}     [options.external_id]           Sets whether the userId given is the external_id of the User. By default, the value is "false".
+		 * @param {Object}      requestObject                   Request object schema.
+		 * @param {Array}       requestObject.curricula         Required, curriculum IDs to unassign.
+		 * @param {Function}    callback                        Callback function to handle the response.
+		 * @param {string}      callback.error                  Error message if any.
+		 * @param {Object}      callback.body                   Response body. Empty on success (204).
+		 */
+		unassignCurricula: function (userId, options, requestObject, callback) {
+			options = options || {};
+
+			const req = {
+				external_id: options.external_id,
+			};
+
+			schoox._put(
+				`users/${userId}/curriculaUnassign`,
+				req,
+				requestObject,
+				function (error, body) {
+					callback(error, body);
+				}
+			);
+		},
+		//#endregion
+
+		//#region PUT /users/:userid/lectures
+		/**
+		 * Adds or edits lecture progress for a user enrolled in a course.
+		 * Up to 10 lectures per request, all from the same course. If any lecture fails validation, nothing is updated.
+		 *
+		 * @param {string}      userId                          The ID of the user, or their external ID.
+		 * @param {Object}      [options]                       Optional parameters.
+		 * @param {boolean}     [options.external_id]           Sets whether the userId given is the external_id of the User. By default, the value is "false".
+		 * @param {Object}      requestObject                   Request object schema.
+		 * @param {number}      requestObject.course_id         Required, the ID of the course.
+		 * @param {Array}       requestObject.lectures          Required, e.g. [{ id: 40, progress: 100, total_time: 120 }]. total_time is in seconds.
+		 * @param {Function}    callback                        Callback function to handle the response.
+		 * @param {string}      callback.error                  Error message if any.
+		 * @param {Object}      callback.body                   Response body containing the result of the operation.
+		 */
+		editLectureProgress: function (userId, options, requestObject, callback) {
+			options = options || {};
+
+			const req = {
+				external_id: options.external_id,
+			};
+
+			schoox._put(
+				`users/${userId}/lectures`,
+				req,
+				requestObject,
+				function (error, body) {
+					callback(error, body);
+				}
+			);
 		},
 		//#endregion
 

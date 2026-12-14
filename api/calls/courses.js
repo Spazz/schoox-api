@@ -421,5 +421,104 @@ module.exports = function (schoox) {
       );
     },
     //#endregion
+
+    //#region PUT /courses/:courseid/obligeToRetake
+
+    /**
+     * Obliges a set of users to retake a course.
+     *
+     * @param {string}     courseId                         The ID of the course.
+     * @param {Object}     requestObject                    Request object schema.
+     * @param {Array}      requestObject.users              Required, array of user IDs.
+     * @param {string}     [requestObject.due_date]         Due date, e.g. "29-10-2024".
+     * @param {string}     [requestObject.message]          Message for the users obliged to retake the course.
+     * @param {Function}   callback                         Callback function to handle the response.
+     * @param {string}     callback.error                   Error message if any.
+     * @param {Object}     callback.body                    Response body containing the result of the operation.
+     */
+
+    obligeToRetakeCourse: function (courseId, requestObject, callback) {
+      schoox._put(
+        `courses/${courseId}/obligeToRetake`,
+        {},
+        requestObject,
+        function (error, body) {
+          callback(error, body);
+        }
+      );
+    },
+    //#endregion
+
+    //#region PUT /courses/:courseid/selfEnroll
+
+    /**
+     * Enrolls one or more users (max. 10/request) in a course on their behalf, as if each user had self-enrolled from the course page.
+     * Each user must be allowed to self-enroll. Users who are not are reported as "failed".
+     *
+     * @param {string}     courseId                         The ID of the course, or its external ID.
+     * @param {Object}     [options]                        Optional parameters.
+     * @param {boolean}    [options.externalIds]            When true, the IDs in users are the users' external IDs.
+     * @param {boolean}    [options.courseExternalId]       When true, courseId is treated as the course external ID.
+     * @param {Object}     requestObject                    Request object schema.
+     * @param {Array}      requestObject.users              Required, array of user IDs (max. 10).
+     * @param {Function}   callback                         Callback function to handle the response.
+     * @param {string}     callback.error                   Error message if any.
+     * @param {Object}     callback.body                    Response body containing the result for each user.
+     */
+
+    selfEnrollUsers: function (courseId, options, requestObject, callback) {
+      options = options || {};
+
+      const req = {
+        externalIds: options.externalIds,
+        courseExternalId: options.courseExternalId,
+      };
+
+      schoox._put(
+        `courses/${courseId}/selfEnroll`,
+        req,
+        requestObject,
+        function (error, body) {
+          callback(error, body);
+        }
+      );
+    },
+    //#endregion
+
+    //#region PUT /courses/:courseid/selfUnenroll
+
+    /**
+     * Unenrolls one or more users (max. 10/request) from a course they are self-enrolled in, as if each user had unenrolled from the course page.
+     * Assigned enrollments cannot be removed this way.
+     *
+     * @param {string}     courseId                         The ID of the course, or its external ID.
+     * @param {Object}     [options]                        Optional parameters.
+     * @param {boolean}    [options.externalIds]            When true, the IDs in users are the users' external IDs.
+     * @param {boolean}    [options.courseExternalId]       When true, courseId is treated as the course external ID.
+     * @param {Object}     requestObject                    Request object schema.
+     * @param {Array}      requestObject.users              Required, array of user IDs (max. 10).
+     * @param {Function}   callback                         Callback function to handle the response.
+     * @param {string}     callback.error                   Error message if any.
+     * @param {Object}     callback.body                    Response body containing the result for each user.
+     */
+
+    selfUnenrollUsers: function (courseId, options, requestObject, callback) {
+      options = options || {};
+
+      const req = {
+        externalIds: options.externalIds,
+        courseExternalId: options.courseExternalId,
+      };
+
+      schoox._put(
+        `courses/${courseId}/selfUnenroll`,
+        req,
+        requestObject,
+        function (error, body) {
+          callback(error, body);
+        }
+      );
+    },
+    //#endregion
   };
 };
