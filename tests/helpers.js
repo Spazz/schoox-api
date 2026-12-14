@@ -1,3 +1,4 @@
+const assert = require('node:assert');
 const axios = require('axios');
 const Schoox = require('../api/schoox');
 
@@ -47,8 +48,24 @@ function defined(obj) {
 	return out;
 }
 
+/**
+ * Checks the method, path, query parameters and body of a captured request.
+ * acadId is always expected in the query string.
+ */
+function check(config, method, url, params, data) {
+	assert.strictEqual(config.method, method);
+	assert.strictEqual(config.url, url);
+	assert.deepStrictEqual(defined(config.params), { ...params, acadId: '123' });
+	if (data === undefined) {
+		assert.strictEqual(config.data, undefined);
+	} else {
+		// Compare the body as it goes over the wire (JSON drops undefined keys).
+		assert.deepStrictEqual(JSON.parse(JSON.stringify(config.data)), data);
+	}
+}
+
 function restore() {
 	axios.request = realRequest;
 }
 
-module.exports = { makeClient, call, defined, restore };
+module.exports = { makeClient, call, check, defined, restore };

@@ -39,6 +39,10 @@ class Schoox {
 		this.courses = require('./calls/courses')(this);
 		this.content = require('./calls/content')(this);
 		this.badges = require('./calls/badges')(this);
+		this.units = require('./calls/units')(this);
+		this.aboves = require('./calls/aboves')(this);
+		this.jobs = require('./calls/jobs')(this);
+		this.types = require('./calls/types')(this);
 	}
 
 	/**

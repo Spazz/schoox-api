@@ -3,21 +3,9 @@
 
 const test = require('node:test');
 const assert = require('node:assert');
-const { makeClient, call, defined, restore } = require('./helpers');
+const { makeClient, call, check, restore } = require('./helpers');
 
 test.afterEach(restore);
-
-function check(config, method, url, params, data) {
-	assert.strictEqual(config.method, method);
-	assert.strictEqual(config.url, url);
-	assert.deepStrictEqual(defined(config.params), { ...params, acadId: '123' });
-	if (data === undefined) {
-		assert.strictEqual(config.data, undefined);
-	} else {
-		// Compare the body as it goes over the wire (JSON drops undefined keys).
-		assert.deepStrictEqual(JSON.parse(JSON.stringify(config.data)), data);
-	}
-}
 
 test('B1 badges.awardBadge sends { user_ids } and calls back', async () => {
 	const { api, sent } = makeClient();

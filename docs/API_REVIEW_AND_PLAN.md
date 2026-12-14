@@ -3,7 +3,7 @@
 Reviewed against the live Schoox API documentation at https://app.schoox.com/api-docs on 2026-12-14.
 The docs list 151 endpoints across 15 sections. This wrapper currently has code for 64 of them, and 14 of those 64 have bugs that stop them from working. That puts it at about 40% complete, not the 80% the README says.
 
-**Progress:** Phases 1 and 2 are done (core client and all 14 bug fixes). `curriculums.getUserCurriculums` was moved to its new path as part of B3, so Phase 4 has 15 endpoints left.
+**Progress:** Phases 1 to 3 are done (core client, all 14 bug fixes, and the new `units`, `aboves`, `jobs` and `types` modules). `curriculums.getUserCurriculums` was moved to its new path as part of B3, so Phase 4 has 15 endpoints left. Coverage is now 83 of 151 endpoints, with no known broken methods.
 
 Part 1 lists what should change in the existing code. Part 2 is the plan to finish the wrapper. All new code follows the format that `users.js` and `dashboard.js` already use. Appendix A has every endpoint and its status.
 
@@ -274,7 +274,7 @@ With all phases done, the wrapper covers 151 of 151 endpoints.
 
 ## Appendix A: Endpoint coverage
 
-Legend: OK = works, BUG = exists but broken or out of date (see Part 1), NEW = missing.
+Legend: OK = implemented, NEW = missing. The B-numbers point to the Part 1 fix that each method needed.
 
 ### Users
 | Status | Endpoint | Method |
@@ -288,9 +288,9 @@ Legend: OK = works, BUG = exists but broken or out of date (see Part 1), NEW = m
 | NEW | POST /users/bulk/invite | `users.inviteBulkUsers` |
 | OK | PUT /users/{userId} | `users.editUser` |
 | OK | DELETE /users/{userId} | `users.removeUser` |
-| BUG | PUT /users/{userId}/reactivate | `users.reactivateUser` (B11) |
+| OK | PUT /users/{userId}/reactivate | `users.reactivateUser` (B11) |
 | OK | PUT /users/{userId}/roles | `users.updateUsersRoles` |
-| BUG | PUT /users/{userId}/jobs | `users.updateUsersJobs` (B8) |
+| OK | PUT /users/{userId}/jobs | `users.updateUsersJobs` (B8) |
 | OK | PUT /users/{userId}/units | `users.addUnitsToUser` |
 | NEW | DELETE /users/{userId}/units/{unitId} | `users.removeUnitFromUser` |
 | OK | PUT /users/{userId}/aboves | `users.addAboveUnitstoUser` |
@@ -301,48 +301,48 @@ Legend: OK = works, BUG = exists but broken or out of date (see Part 1), NEW = m
 | NEW | PUT /users/{userId}/curriculaUnassign | `users.unassignCurricula` |
 | NEW | PUT /users/{userId}/lectures | `users.editLectureProgress` |
 
-### Units (move to `units.js`)
+### Units (`units.js`)
 | Status | Endpoint | Method |
 |--------|----------|--------|
-| NEW | GET /units/{unitId} | `units.getUnitDetails` |
-| OK | GET /units | `units.listUnits` (now `users.listUnits`) |
-| NEW | POST /units | `units.createUnit` |
-| BUG | POST /units/bulk | `units.createBulkUnits` (B9) |
+| OK | GET /units/{unitId} | `units.getUnitDetails` |
+| OK | GET /units | `units.listUnits` |
+| OK | POST /units | `units.createUnit` |
+| OK | POST /units/bulk | `units.createBulkUnits` |
 | OK | PUT /units/{unitId} | `units.editUnit` (body has `newExternalId`) |
-| BUG | DELETE /units/{unitId} | `units.deleteUnit` (B10) |
-| NEW | PUT /units/{unitId}/archive | `units.archiveUnit` |
-| NEW | PUT /units/{unitId}/unArchive | `units.unarchiveUnit` |
-| NEW | DELETE /units/archived/{unitId} | `units.deleteArchivedUnit` |
-| NEW | GET /units/archived | `units.listArchivedUnits` |
+| OK | DELETE /units/{unitId} | `units.deleteUnit` |
+| OK | PUT /units/{unitId}/archive | `units.archiveUnit` |
+| OK | PUT /units/{unitId}/unArchive | `units.unarchiveUnit` |
+| OK | DELETE /units/archived/{unitId} | `units.deleteArchivedUnit` |
+| OK | GET /units/archived | `units.listArchivedUnits` |
 
-### Above Units (move to `aboves.js`)
+### Above Units (`aboves.js`)
 | Status | Endpoint | Method |
 |--------|----------|--------|
-| NEW | GET /aboves/{aboveId} | `aboves.getAboveUnitDetails` |
-| OK | GET /aboves | `aboves.listAboveUnits` (now `users.listAboveUnits`) |
-| NEW | POST /aboves | `aboves.createAboveUnit` |
-| NEW | POST /aboves/bulk | `aboves.createBulkAboveUnits` |
-| NEW | PUT /aboves/{aboveId} | `aboves.editAboveUnit` |
-| NEW | DELETE /aboves/{aboveId} | `aboves.deleteAboveUnit` |
+| OK | GET /aboves/{aboveId} | `aboves.getAboveUnitDetails` |
+| OK | GET /aboves | `aboves.listAboveUnits` |
+| OK | POST /aboves | `aboves.createAboveUnit` |
+| OK | POST /aboves/bulk | `aboves.createBulkAboveUnits` |
+| OK | PUT /aboves/{aboveId} | `aboves.editAboveUnit` |
+| OK | DELETE /aboves/{aboveId} | `aboves.deleteAboveUnit` |
 
-### Jobs (move to `jobs.js`)
+### Jobs (`jobs.js`)
 | Status | Endpoint | Method |
 |--------|----------|--------|
-| OK | POST /jobs | `jobs.createJob` (now `users.addJob`, add `description`) |
-| NEW | POST /jobs/bulk | `jobs.createBulkJobs` |
+| OK | POST /jobs | `jobs.createJob` |
+| OK | POST /jobs/bulk | `jobs.createBulkJobs` |
 | OK | PUT /jobs/{jobId} | `jobs.editJob` |
-| NEW | PUT /jobs/bulk | `jobs.editBulkJobs` (max 200) |
+| OK | PUT /jobs/bulk | `jobs.editBulkJobs` (max 200) |
 | OK | DELETE /jobs/{jobId} | `jobs.deleteJob` |
 | OK | GET /jobs | `jobs.listJobs` |
 
-### Types (new `types.js`)
+### Types (`types.js`)
 | Status | Endpoint | Method |
 |--------|----------|--------|
-| NEW | POST /types | `types.createType` |
-| NEW | POST /types/bulk | `types.createBulkTypes` |
-| NEW | PUT /types/{typeId} | `types.editType` |
-| NEW | DELETE /types/{typeId} | `types.deleteType` |
-| NEW | GET /types | `types.listTypes` |
+| OK | POST /types | `types.createType` |
+| OK | POST /types/bulk | `types.createBulkTypes` |
+| OK | PUT /types/{typeId} | `types.editType` |
+| OK | DELETE /types/{typeId} | `types.deleteType` |
+| OK | GET /types | `types.listTypes` |
 
 ### Dashboard
 | Status | Endpoint | Method |
@@ -354,10 +354,10 @@ Legend: OK = works, BUG = exists but broken or out of date (see Part 1), NEW = m
 | OK | GET /dashboard/users/{userId}/ojts | `dashboard.getUserOJTS` |
 | OK | GET /dashboard/users/{userId}/summary | `dashboard.getUserSummary` |
 | OK | GET /dashboard/users/{userId}/manager | `dashboard.getUserManagerDashboard` |
-| BUG | GET /dashboard/courses | `dashboard.getCourses` (B14) |
-| BUG | GET /dashboard/courses/{courseId} | `dashboard.getUsersEnrolledinCourse` (B12) |
+| OK | GET /dashboard/courses | `dashboard.getCourses` (B14) |
+| OK | GET /dashboard/courses/{courseId} | `dashboard.getUsersEnrolledinCourse` (B12) |
 | OK | GET /dashboard/courses/{courseId}/users/{userId} | `dashboard.getUsersDetailedCourseProgress` |
-| BUG | GET /dashboard/curriculums | `dashboard.getListofCurriculums` (B13) |
+| OK | GET /dashboard/curriculums | `dashboard.getListofCurriculums` (B13) |
 | OK | GET /dashboard/curriculums/{curriculumId} | `dashboard.getEnrolledUsersInCurriculum` |
 | OK | GET /dashboard/curriculums/{curriculumId}/users/{userId} | `dashboard.getUsersCurriculumProgress` |
 | OK | GET /dashboard/exams | `dashboard.getListofExams` |
@@ -377,8 +377,8 @@ Legend: OK = works, BUG = exists but broken or out of date (see Part 1), NEW = m
 | OK | GET /courses/{courseId}/coupons/{couponId} | `courses.getCourseCouponEnrolledUsers` |
 | OK | GET /courses/{courseId}/invitations | `courses.getCourseInvitations` |
 | OK | GET /courses/{courseId}/skills | `courses.getCourseSkills` |
-| BUG | PUT /courses/{courseId}/completeByAdmin | `courses.completeCourseByAdmin` (B6) |
-| BUG | PUT /courses/{courseId}/issueCustomCertificate | `courses.issueCustomCertificate` (B7) |
+| OK | PUT /courses/{courseId}/completeByAdmin | `courses.completeCourseByAdmin` (B6) |
+| OK | PUT /courses/{courseId}/issueCustomCertificate | `courses.issueCustomCertificate` (B7) |
 | NEW | PUT /courses/{courseId}/obligeToRetake | `courses.obligeToRetakeCourse` |
 | NEW | PUT /courses/{courseId}/selfEnroll | `courses.selfEnrollUsers` |
 | NEW | PUT /courses/{courseId}/selfUnenroll | `courses.selfUnenrollUsers` |
@@ -386,12 +386,12 @@ Legend: OK = works, BUG = exists but broken or out of date (see Part 1), NEW = m
 ### Curriculums (Learning Paths)
 | Status | Endpoint | Method |
 |--------|----------|--------|
-| BUG | GET /curriculums | `curriculums.listCurriculums` (B3) |
-| NEW | GET /curriculums/user/{userId} | `curriculums.getUserCurriculums` (B3) |
-| BUG | GET /curriculums/{curriculumId} | `curriculums.getCurriculumDetails` (B4) |
+| OK | GET /curriculums | `curriculums.listCurriculums` (B3) |
+| OK | GET /curriculums/user/{userId} | `curriculums.getUserCurriculums` (B3) |
+| OK | GET /curriculums/{curriculumId} | `curriculums.getCurriculumDetails` (B4) |
 | OK | GET /curriculums/{curriculumId}/students | `curriculums.getCurriculumStudents` |
 | NEW | GET /curriculums/courses | `curriculums.listCurriculumCourses` |
-| BUG | PUT /curriculums/{curriculumId}/completeByAdmin | `curriculums.completeCurriculumByAdmin` (B5) |
+| OK | PUT /curriculums/{curriculumId}/completeByAdmin | `curriculums.completeCurriculumByAdmin` (B5) |
 | NEW | PUT /curriculums/{curriculumId}/obligeToRetake | `curriculums.obligeToRetakeCurriculum` |
 
 ### Exams
@@ -411,13 +411,13 @@ See Phase 6.
 | Status | Endpoint | Method |
 |--------|----------|--------|
 | OK | GET /badges | `badges.listBadges` |
-| BUG | PUT /badges/{badgeId}/award | `badges.awardBadge` (B1) |
+| OK | PUT /badges/{badgeId}/award | `badges.awardBadge` (B1) |
 | OK | GET /content | `content.listContent` |
 | OK | GET /content/categories | `content.listCategories` |
 | OK | GET /content/venues | `content.listVenues` |
 | OK | GET /content/timezones | `content.listTimezones` |
 | OK | GET /groups | `groups.listGroups` |
-| BUG | PUT /groups/{groupId}/associate | `groups.addUserstoGroup` (B2) |
+| OK | PUT /groups/{groupId}/associate | `groups.addUserstoGroup` (B2) |
 | OK | GET /usage | `usage.getUsage` |
 
 ### Not in the current docs
