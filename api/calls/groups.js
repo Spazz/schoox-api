@@ -5,8 +5,8 @@ module.exports = function (schoox) {
      * Returns a list of all academy groups.
      *
      * @param {Object}      [options]               Array accepting all the optional call values
-     * @param {Integer}     [option.start]          Starting Position (optional)
-     * @param {Integer}     [option.limit]          Number of courses to return per request, up to a maximum of 20. Defaults to 20 (optional)
+     * @param {Integer}     [options.start]         Starting Position (optional)
+     * @param {Integer}     [options.limit]         Number of groups to return per request (optional)
      * @param {Function}    callback                Callback function to handle the response
      * @param {String}      callback.error          Error message if any
      * @param {Object}      callback.body           Response body containing the list of groups
@@ -30,9 +30,14 @@ module.exports = function (schoox) {
      */
 
     addUserstoGroup: function (groupid, userIds, callback) {
+      const requestObj = {
+        user_ids: userIds,
+      };
+
       schoox._put(
         `groups/${groupid}/associate`,
-        userIds,
+        {},
+        requestObj,
         function (error, body) {
           callback(error, body || {});
         }

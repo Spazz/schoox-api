@@ -3,6 +3,8 @@
 Reviewed against the live Schoox API documentation at https://app.schoox.com/api-docs on 2026-12-14.
 The docs list 151 endpoints across 15 sections. This wrapper currently has code for 64 of them, and 14 of those 64 have bugs that stop them from working. That puts it at about 40% complete, not the 80% the README says.
 
+**Progress:** Phases 1 and 2 are done (core client and all 14 bug fixes). `curriculums.getUserCurriculums` was moved to its new path as part of B3, so Phase 4 has 15 endpoints left.
+
 Part 1 lists what should change in the existing code. Part 2 is the plan to finish the wrapper. All new code follows the format that `users.js` and `dashboard.js` already use. Appendix A has every endpoint and its status.
 
 ---
@@ -240,7 +242,7 @@ In-Class Training (`ilt`) and Virtual Classroom (`vc`) have the same 13 endpoint
 **Phase 7: Tests**
 - Use Node's built-in test runner (`node --test`), so there are no new dependencies.
 - For each method, swap `schoox._get/_put/_post/_delete` for a stub and check the verb, path, query parameters and body it sends. These tests run without network access or a real API key.
-- Add `"test": "node --test test/"` to `package.json`. Note that `.npmignore` already leaves out `test/`.
+- Tests live in `tests/` (not `test/`, which `.gitignore` excludes for local scripts). List each file in the `test` script in `package.json` so `npm test` never picks up the local `test/` folder.
 - Optional: a smoke test that only runs when `SCHOOX_ACAD_ID` and `SCHOOX_API_KEY` are set, and only calls GET endpoints.
 
 Run it on Windows with:

@@ -1,31 +1,33 @@
-const extend = require('xtend');
 const axios = require('axios');
-const fs = require('fs');
-const path = require('path');
 
 class Schoox {
-	#credentials;
+	#apiKey;
+	#acadId;
 
-	constructor(acad_id, api_key, env) {
-		switch (env) {
-			case 'stage':
-				this.baseURL = 'https://staging.schoox.com/api/v1';
-				break;
-			case 'prod':
-				this.baseURL = 'https://api.schoox.com/v1';
-				break;
-			default:
-				this.baseURL = 'https://api.schoox.com/v1';
+	/**
+	 * Creates a new Schoox API client.
+	 *
+	 * @param {string}      acad_id             Your academy ID.
+	 * @param {string}      api_key             Your academy API key.
+	 * @param {string}      [env]               "prod" (default), "stage", or a full base URL such as "https://api.schoox.com/v1".
+	 * @param {Object}      [options]           Optional settings.
+	 * @param {boolean}     [options.debug]     When true, logs the method and path of every request.
+	 */
+	constructor(acad_id, api_key, env, options) {
+		options = options || {};
+
+		if (typeof env === 'string' && /^https?:\/\//.test(env)) {
+			this.baseURL = env;
+		} else if (env === 'stage') {
+			this.baseURL = 'https://staging.schoox.com/api/v1';
+		} else {
+			this.baseURL = 'https://api.schoox.com/v1';
 		}
 
-		this.#credentials = {
-			acadId: acad_id,
-			apikey: api_key,
-		};
+		this.debug = options.debug === true;
 
-		// Would like to use this but intellisense can't pick it up.
-		// Was recommended to use an import instead of a request for this. Can give it a try later but will have to convert everything to ES5.
-		//this._loadCalls();
+		this.#acadId = acad_id;
+		this.#apiKey = api_key;
 
 		this.usage = require('./calls/usage')(this);
 		this.users = require('./calls/users')(this);
@@ -39,91 +41,78 @@ class Schoox {
 		this.badges = require('./calls/badges')(this);
 	}
 
-	// See comment on line #26
-	// _loadCalls() {
-	//   const callsDirectory = path.join(__dirname, 'calls');
-	//   const files = fs.readdirSync(callsDirectory);
-
-	//   files.forEach(file => {
-	//     const fileName = path.parse(file).name;
-	//     const funcName = fileName.replace('.js', '');
-
-	//     this[funcName] = require(`./calls/${fileName}`)(this);
-	//   });
-	// }
-
-	_get(url, parameters, callback) {
+	/**
+	 * Sends a request to the Schoox API and calls back with (error, body).
+	 * The API key is sent in the X-API-KEY header so it stays out of URLs and logs.
+	 *
+	 * On failure, error is an Error with these extra fields:
+	 *   status  HTTP status code (undefined for network errors). 429 means the per-minute call limit was reached.
+	 *   method  HTTP method.
+	 *   url     Path that was called.
+	 *   data    Response body, if any.
+	 */
+	_request(method, url, parameters, requestObject, callback) {
 		const config = {
+			method: method,
+			url: url,
 			baseURL: this.baseURL,
-			params: extend(parameters, this.#credentials),
+			params: { ...parameters, acadId: this.#acadId },
+			headers: { 'X-API-KEY': this.#apiKey },
 		};
 
-		console.log('GET:', url);
+		if (requestObject !== undefined) {
+			config.data = requestObject;
+		}
 
-		axios
-			.get(url, config)
-			.then(function (response) {
-				if (response.status !== 200) {
-					throw new Error(`Status was not OK. ${response.status}`);
-				}
-				callback(null, response.data || {});
-			})
-			.catch(function (error) {
-				callback(error, {});
-			});
+		if (this.debug) {
+			console.log(`${method.toUpperCase()}:`, url);
+		}
+
+		// Two-argument then, so an error thrown inside the caller's callback
+		// is not caught here and the callback is never called twice.
+		axios.request(config).then(
+			function (response) {
+				callback(null, response.data === undefined ? {} : response.data);
+			},
+			function (error) {
+				callback(Schoox._toError(error, method, url), {});
+			}
+		);
+	}
+
+	static _toError(error, method, url) {
+		const response = error.response;
+		let message = error.message;
+
+		if (response && response.data) {
+			message =
+				typeof response.data === 'string'
+					? response.data
+					: response.data.message || JSON.stringify(response.data);
+		}
+
+		const err = new Error(message);
+		err.status = response ? response.status : undefined;
+		err.method = method.toUpperCase();
+		err.url = url;
+		err.data = response ? response.data : undefined;
+		return err;
+	}
+
+	_get(url, parameters, callback) {
+		this._request('get', url, parameters, undefined, callback);
 	}
 
 	_put(url, parameters, requestObject, callback) {
-		const config = {
-			baseURL: this.baseURL,
-			params: extend(parameters, this.#credentials),
-		};
-
-		console.log('PUT:', url);
-
-		axios
-			.put(url, requestObject, config)
-			.then(function (response) {
-				callback(null, response.data || {});
-			})
-			.catch(function (error) {
-				callback(error, {});
-			});
+		this._request('put', url, parameters, requestObject, callback);
 	}
 
-	_post(url, requestObject, callback) {
-		const config = {
-			baseURL: this.baseURL,
-			params: this.#credentials,
-		};
-
-		console.log('POST:', url);
-
-		axios
-			.post(url, requestObject, config)
-			.then(function (response) {
-				callback(null, response || {});
-			})
-			.catch(function (error) {
-				callback(error, {});
-			});
+	_post(url, parameters, requestObject, callback) {
+		this._request('post', url, parameters, requestObject, callback);
 	}
+
 	_delete(url, parameters, callback) {
-		const config = {
-			baseURL: this.baseURL,
-			params: extend(parameters, this.#credentials),
-		};
-
-		console.log('DELETE:', url);
-
-		axios
-			.delete(url, config)
-			.then(function (response) {
-				callback(null, response || {});
-			})
-			.catch(function (error) {
-				callback(error, {});
-			});
+		this._request('delete', url, parameters, undefined, callback);
 	}
 }
 

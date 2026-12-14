@@ -3,7 +3,7 @@
   <a href="https://www.npmjs.com/package/schoox-api-wrapper" target="_blank">
     <img alt="Version" src="https://img.shields.io/npm/v/schoox-api-wrapper.svg">
   </a>
-  <img src="https://img.shields.io/badge/node-%3E%3D%208-blue.svg" />
+  <img src="https://img.shields.io/badge/node-%3E%3D%2018-blue.svg" />
   <a href="https://github.com/Spazz/schoox-api#readme" target="_blank">
     <img alt="Documentation" src="https://img.shields.io/badge/documentation-yes-brightgreen.svg" />
   </a>
@@ -34,7 +34,7 @@ This is 80 % complete. There are just a handful of calls that are missing that I
 
 ## Prerequisites
 
-- node >= 8
+- node >= 18
 
 ## Install
 
@@ -50,11 +50,27 @@ Include the package
  const schooxAPI = require('schoox-api-wrapper')
 ```
 
-Then intiate the module using your academy ID and API key
+Then create a client using your academy ID and API key. The values below are the public sample values from the Schoox API docs.
 
 ```sh
-const api = schooxAPI('226581108', '9d3419535b0c8d76f7f6f72800f62f92')
+const api = new schooxAPI('226581108', '9d3419535b0c8d76f7f6f72800f62f92')
 ```
+
+Optional arguments:
+
+```sh
+// env: "prod" (default), "stage", or a full base URL
+// options.debug: log the method and path of every request
+const api = new schooxAPI(acadId, apiKey, 'prod', { debug: true })
+```
+
+The API key is sent in the `X-API-KEY` header, not in the URL.
+
+When a call fails, `err` is an `Error` with these extra fields:
+
+- `err.status`: HTTP status code. `429` means you have used all of your calls for the current minute.
+- `err.method` and `err.url`: the request that failed.
+- `err.data`: the response body, if any.
 
 Then you can start running your calls. Using the getUsage call as an example.
 

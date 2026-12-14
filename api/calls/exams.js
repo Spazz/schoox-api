@@ -14,6 +14,8 @@ module.exports = function (schoox) {
      */
 
     getAcademyExams: function (options, callback) {
+      options = options || {};
+
       const req = {
         start: options.start,
         limit: options.limit,
@@ -40,6 +42,8 @@ module.exports = function (schoox) {
      */
 
     getEnrolledUsersInExam: function (examId, options, callback) {
+      options = options || {};
+
       const req = {
         start: options.start,
         limit: options.limit,

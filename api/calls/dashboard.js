@@ -1,13 +1,13 @@
-var extend = require('xtend');
-
 module.exports = function (schoox) {
 	return {
 		//#region GET /dashboard/users
 		/**
 		 * Returns a list of current users in your organization with a summary of their training performance.
+		 * Can be called as getUsers(role, options, callback) or getUsers(options, callback) with options.role.
 		 *
 		 * @param {String}      [role=employee]         Users' role
 		 * @param {Object}      [options]               Optional parameters
+		 * @param {String}      [options.role]          Users' role, when role is not passed as the first argument
 		 * @param {String}      [options.external_id]   Sets whether the ID given is the external ID of the User.
 		 *                                              By default, the value is "false".
 		 * @param {Integer}     [options.aboveId]       Above Unit's ID
@@ -19,19 +19,39 @@ module.exports = function (schoox) {
 		 *                                              Defaults to 100.
 		 * @param {String}      [options.sort]          Sorting criteria
 		 * @param {String}      [options.order]         Descending or ascending order
+		 * @param {string|Array} [options.includeResources] Sub-resources to include: "customFields", "orgStructure", "preferredName". Defaults to all.
 		 * @param {Function}    callback                Callback function to handle the response
 		 * @param {String}      callback.error          Error message if any
 		 * @param {Array}       callback.body           Response body containing the list of users with training performance summary
 		 */
 
-		getUsers: function (role = 'employee', options, callback) {
+		getUsers: function (role, options, callback) {
+			// getUsers(options, callback)
+			if (typeof role === 'object' && role !== null) {
+				callback = options;
+				options = role;
+				role = options.role;
+			}
+
+			options = options || {};
+
 			const req = {
-				role: role,
+				role: role || options.role || 'employee',
+				external_id: options.external_id,
+				aboveId: options.aboveId,
+				unitId: options.unitId,
+				jobId: options.jobId,
+				search: options.search,
+				start: options.start,
+				limit: options.limit,
+				sort: options.sort,
+				order: options.order,
+				includeResources: Array.isArray(options.includeResources)
+					? options.includeResources.join(',')
+					: options.includeResources,
 			};
 
-			options = extend(options, req);
-
-			schoox._get('dashboard/users', options, function (error, body) {
+			schoox._get('dashboard/users', req, function (error, body) {
 				callback(error, body);
 			});
 		},
@@ -75,7 +95,7 @@ module.exports = function (schoox) {
 		 * @param {Array}       callback.body           Response body containing the list of curriculums for the user
 		 */
 
-		getUserCuriculums: function (userid, options, callback) {
+		getUserCurriculums: function (userid, options, callback) {
 			schoox._get(
 				`dashboard/users/${userid}/curriculums`,
 				options,
@@ -83,6 +103,13 @@ module.exports = function (schoox) {
 					callback(error, body);
 				}
 			);
+		},
+
+		/**
+		 * @deprecated Misspelled. Use getUserCurriculums instead.
+		 */
+		getUserCuriculums: function (userid, options, callback) {
+			this.getUserCurriculums(userid, options, callback);
 		},
 		//#endregion
 
@@ -188,15 +215,30 @@ module.exports = function (schoox) {
 		/**
 		 * Retrieves a list of all courses with their title, short description, and image.
 		 *
-		 * @param {String}		role				    Users' role
+		 * @param {Object}      [options]               Optional parameters
+		 * @param {String}      [options.search]        Search text
+		 * @param {Integer}     [options.start]         List's starting position
+		 * @param {Integer}     [options.limit]         Number of courses to return per request, up to a maximum of 1,000. Defaults to 100.
 		 * @param {Function}    callback                Callback function to handle the response
 		 * @param {String}      callback.error          Error message if any
 		 * @param {Object}    	callback.body           Response body containing the list of courses
 		 */
 
-		getCourses: function (role, callback) {
+		getCourses: function (options, callback) {
+			// Older versions took (role, callback). The API no longer uses role here.
+			if (typeof options === 'function') {
+				callback = options;
+				options = {};
+			}
+
+			if (typeof options !== 'object' || options === null) {
+				options = {};
+			}
+
 			const req = {
-				role: role,
+				search: options.search,
+				start: options.start,
+				limit: options.limit,
 			};
 
 			schoox._get(`dashboard/courses`, req, function (error, body) {
@@ -220,22 +262,28 @@ module.exports = function (schoox) {
 		 * @param {Integer}     [options.limit]                 Number of users to return per request, up to a maximum of 1,000. Default to 100
 		 * @param {String}      [options.sort]                  Sorting criteria
 		 * @param {String}      [options.order]                 Descending or ascending order
+		 * @param {string|Array} [options.includeResources] Sub-resources to include: "customFields", "orgStructure", "preferredName". Defaults to all.
 		 * @param {Function}    callback                		Callback function to handle the response
 		 * @param {String}      callback.error          		Error message if any
 		 * @param {Object}    	callback.body           		Response body containing the list of enrolled users
 		 */
 
 		getUsersEnrolledinCourse: function (courseid, options, callback) {
+			options = options || {};
+
 			const req = {
 				role: options.role || 'employee',
 				aboveId: options.aboveId,
 				unitId: options.unitId,
-				jobId: options.unitId,
+				jobId: options.jobId,
 				search: options.search,
 				start: options.start,
 				limit: options.limit,
 				sort: options.sort,
 				order: options.order,
+				includeResources: Array.isArray(options.includeResources)
+					? options.includeResources.join(',')
+					: options.includeResources,
 			};
 
 			schoox._get(`dashboard/courses/${courseid}`, req, function (error, body) {
@@ -263,6 +311,8 @@ module.exports = function (schoox) {
 			options,
 			callback
 		) {
+			options = options || {};
+
 			const req = {
 				external_id: options.external_id || 'false',
 			};
@@ -289,17 +339,19 @@ module.exports = function (schoox) {
 		 */
 
 		getListofCurriculums: function (options, callback) {
+			options = options || {};
+
 			const req = {
 				role: options.role || 'employee',
 			};
 
-			schoox._get(`curriculums`, req, function (error, body) {
+			schoox._get(`dashboard/curriculums`, req, function (error, body) {
 				callback(error, body);
 			});
 		},
 		//#endregion
 
-		//#region GET dashboard/curriculums/:curriculumid
+		//#region GET /dashboard/curriculums/:curriculumid
 		/**
 		 * Returns a list of enrolled users in a curriculum with a summary of information for every user.
 		 *
@@ -314,13 +366,16 @@ module.exports = function (schoox) {
 		 * @param {number}     [options.limit]     			Number of users to return per request, up to a maximum of 1,000. Defaults to 100.
 		 * @param {string}     [options.sort]      			Sorting criteria.
 		 * @param {string}     [options.order]     			Descending or ascending order.
+		 * @param {string|Array} [options.includeResources] Sub-resources to include: "customFields", "orgStructure", "preferredName". Defaults to all.
 		 * @param {Function}   callback            			Callback function to handle the response.
 		 * @param {string}     callback.error      			Error message if any.
 		 * @param {Array}      callback.body       			Response body containing the list of enrolled users with summary information.
 		 */
 		getEnrolledUsersInCurriculum: function (curriculumId, options, callback) {
+			options = options || {};
+
 			const req = {
-				role: options.role,
+				role: options.role || 'employee',
 				aboveId: options.aboveId,
 				unitId: options.unitId,
 				jobId: options.jobId,
@@ -329,6 +384,9 @@ module.exports = function (schoox) {
 				limit: options.limit,
 				sort: options.sort,
 				order: options.order,
+				includeResources: Array.isArray(options.includeResources)
+					? options.includeResources.join(',')
+					: options.includeResources,
 			};
 
 			schoox._get(
@@ -339,16 +397,15 @@ module.exports = function (schoox) {
 				}
 			);
 		},
+		//#endregion
 
-		//#region GET dashboard/curriculums/:curriculumid/users/:userid
+		//#region GET /dashboard/curriculums/:curriculumid/users/:userid
 		/**
 		 * Returns detailed information about a user's progress on a curriculum for every single course of it.
 		 *
 		 * @param {string}     curriculumId          		The ID of the curriculum.
 		 * @param {string}     userId                		The ID of the user.
-		 * @param {Object}     options               		Optional parameters.
-		 * @param {number}     options.acadId        		Your academy ID.
-		 * @param {string}     options.apikey        		Your academy's API key.
+		 * @param {Object}     [options]             		Optional parameters.
 		 * @param {string}     [options.external_id=false]  Sets whether the ID given is the external ID of the User. Defaults to "false".
 		 * @param {string}     [options.dropped_out] 		Sets whether the curricula are dropped out by the user.
 		 * @param {Function}   callback              		Callback function to handle the response.
@@ -361,6 +418,8 @@ module.exports = function (schoox) {
 			options,
 			callback
 		) {
+			options = options || {};
+
 			const req = {
 				external_id: options.external_id || false,
 				dropped_out: options.dropped_out,
@@ -374,6 +433,7 @@ module.exports = function (schoox) {
 				}
 			);
 		},
+		//#endregion
 
 		//#region GET /dashboard/exams
 		/**
@@ -386,6 +446,8 @@ module.exports = function (schoox) {
 		 * @param {Array}      callback.body         	Response body containing the list of exams.
 		 */
 		getListofExams: function (options, callback) {
+			options = options || {};
+
 			const req = {
 				role: options.role || 'employee',
 			};
@@ -412,12 +474,15 @@ module.exports = function (schoox) {
 		 * @param {number}     [options.limit]       	Number of users to return per request, up to a maximum of 1,000. Defaults to 100.
 		 * @param {string}     [options.sort]        	Sorting criteria.
 		 * @param {string}     [options.order]       	Descending or ascending order.
+		 * @param {string|Array} [options.includeResources] Sub-resources to include: "customFields", "orgStructure", "preferredName". Defaults to all.
 		 * @param {Function}   callback              	Callback function to handle the response.
 		 * @param {string}     callback.error        	Error message if any.
 		 * @param {Array}      callback.body         	Response body containing the list of enrolled users with detailed information.
 		 */
 
 		getEnrolledUsersInExam: function (examId, options, callback) {
+			options = options || {};
+
 			const req = {
 				role: options.role || 'employee',
 				aboveId: options.aboveId,
@@ -428,6 +493,9 @@ module.exports = function (schoox) {
 				limit: options.limit,
 				sort: options.sort,
 				order: options.order,
+				includeResources: Array.isArray(options.includeResources)
+					? options.includeResources.join(',')
+					: options.includeResources,
 			};
 
 			schoox._get(`dashboard/exams/${examId}`, req, function (error, body) {

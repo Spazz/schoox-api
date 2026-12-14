@@ -5,11 +5,13 @@ module.exports = function (schoox) {
     /**
      * Retrieves a list of all courses with extended details.
      *
-     * @param {Object}      options                        Optional parameters.
+     * @param {Object}      [options]                      Optional parameters.
      * @param {number}      [options.userId]               The ID of the user you want to retrieve their course list view.
-     * @param {string}      [options.search]               The search term for filtering courses.
+     * @param {string}      [options.search]               The search term for filtering courses. When sent, skills and ids are ignored.
      * @param {string}      [options.status]               The status of the courses. Available values: "active", "deleted", "archived". Default is "active".
-     * @param {number[]}    [options.skills]               The metrics' IDs for retrieving modules related to the skills.
+     * @param {number[]}    [options.skills]               Skill IDs. Returns courses related to these skills. Sent to the API as a JSON array.
+     * @param {Array}       [options.ids]                  Course IDs to filter by (up to 20). Sent to the API as a comma-separated list.
+     * @param {boolean}     [options.courseExternalId]     When true, the values in ids are treated as course external IDs.
      * @param {number}      [options.start]                The starting position for pagination. Default is 0.
      * @param {number}      [options.limit]                The number of courses to return per request, up to a maximum of 100. Default is 100.
      * @param {Function}    callback                       Callback function to handle the response.
@@ -18,11 +20,17 @@ module.exports = function (schoox) {
      */
 
     getCourses: function (options, callback) {
+      options = options || {};
+
       const req = {
         userId: options.userId,
         search: options.search,
         status: options.status,
-        skills: options.skills,
+        skills: Array.isArray(options.skills)
+          ? JSON.stringify(options.skills)
+          : options.skills,
+        ids: Array.isArray(options.ids) ? options.ids.join(',') : options.ids,
+        courseExternalId: options.courseExternalId,
         start: options.start,
         limit: options.limit,
       };
@@ -44,7 +52,7 @@ module.exports = function (schoox) {
      * @param {string}     [options.role]                Role of the user. Available values are: "student", "professor", and "dropped_out".
      * @param {string}     [options.status]              Course status. Available values are: "active" and "archived".
      * @param {string}     [options.search]              Search courses by term.
-     * @param {string}     [options.enrolled]            Filter courses user is enrolled in. Available values are: "true" and "false".
+     * @param {boolean}    [options.enrolled]            true returns only courses the user is enrolled in as a learner, false only courses they are not. Omit for both.
      * @param {number}     [options.category_id]         Course Category ID.
      * @param {string}     [options.language]            Filter courses by language. See API documentation for available values.
      * @param {number}     [options.start]               Starting position.
@@ -55,9 +63,9 @@ module.exports = function (schoox) {
      */
 
     getUserCourses: function (userId, options, callback) {
+      options = options || {};
+
       const req = {
-        acadId: options.acadId,
-        apikey: options.apikey,
         external_id: options.external_id || 'false',
         role: options.role,
         status: options.status,
@@ -82,9 +90,8 @@ module.exports = function (schoox) {
     /**
      * Returns a list of course categories for a specific user.
      *
-     * @param {string}      userId                        The ID of the user.
-     * @param {Object}      options                       Optional parameters.
-     * @param {string}      [options.userId]              User's ID you want to retrieve his/her course details.
+     * @param {Object}      options                       Parameters.
+     * @param {string}      options.userId                Required, the ID of the user.
      * @param {string}      [options.external_id]         Sets whether the userId given is the external_id of the User. By default, the value is "false".
      * @param {string}      [options.role]                Role of the user. Available values are: "student" and "professor".
      * @param {Function}    callback                      Callback function to handle the response.
@@ -93,6 +100,8 @@ module.exports = function (schoox) {
      */
 
     getUserCourseCategories: function (options, callback) {
+      options = options || {};
+
       const req = {
         external_id: options.external_id,
         role: options.role,
@@ -120,6 +129,8 @@ module.exports = function (schoox) {
      */
 
     getCourseDetails: function (courseId, options, callback) {
+      options = options || {};
+
       const req = {
         userId: options.userId,
         status: options.status,
@@ -140,17 +151,23 @@ module.exports = function (schoox) {
      * @param {Object}      options                       Optional parameters.
      * @param {number}      [options.start]               Starting position.
      * @param {number}      [options.limit]               Number of users to return per request, up to a maximum of 1,000. Defaults to 100.
-     * @param {string}      [options.onlyCompleted]       Return only users that have completed the course.
+     * @param {boolean}     [options.onlyCompleted]       Return only users that have completed the course. Only sent when true.
+     * @param {string}      [options.completionStartDate] Return only users that completed the course after this date (YYYY-MM-DD). Needs onlyCompleted.
+     * @param {string}      [options.completionEndDate]   Return only users that completed the course before this date (YYYY-MM-DD). Needs onlyCompleted.
      * @param {Function}    callback                      Callback function to handle the response.
      * @param {string}      callback.error                Error message if any.
      * @param {Object}      callback.body                 Response body containing the list of enrolled users.
      */
 
     getCourseEnrolledUsers: function (courseId, options, callback) {
+      options = options || {};
+
       const req = {
         start: options.start,
         limit: options.limit,
-        onlyCompleted: options.onlyCompleted,
+        onlyCompleted: options.onlyCompleted ? true : undefined,
+        completionStartDate: options.completionStartDate,
+        completionEndDate: options.completionEndDate,
       };
 
       schoox._get(`courses/${courseId}/students`, req, function (error, body) {
@@ -172,6 +189,8 @@ module.exports = function (schoox) {
      * @param {Object}      callback.body                 Response body containing the list of lectures.
      */
     getCourseLectures: function (courseId, options, callback) {
+      options = options || {};
+
       const req = {
         userId: options.userId,
       };
@@ -196,6 +215,8 @@ module.exports = function (schoox) {
      */
 
     getCourseExams: function (courseId, options, callback) {
+      options = options || {};
+
       const req = {
         userId: options.userId,
       };
@@ -300,14 +321,14 @@ module.exports = function (schoox) {
      * Up to 10 user IDs can be sent per call.
      *
      * @param {string}     courseId                                 The ID of the course.
-     * @param {Object}     options                                  Optional parameters.
-     * @param {string}     options.externalIds                      Defines if the user IDs given are external or not.
-     *                                                              By default, the value is "false".
-     * @param {Date}       options.completedAt                      Defines the date when the course is marked as completed by the Admin
+     * @param {Object}     options                                  Query parameters.
+     * @param {boolean}    options.externalIds                      Defines if the user IDs given are external or not.
+     * @param {string}     [options.completedAt]                    Defines the date when the course is marked as completed by the Admin
      *                                                              in YY-MM-DD date format.
-     * @param {Object}     requestObject                               Request object schema.
-     * @param {Array}      requestObject.userIds                       Array of user IDs.
-     * @param {string}     requestObject.certificatePdfBase64          A custom certificate to be given for the completions made by this call,
+     * @param {boolean}    [options.courseExternalId]               When true, courseId is treated as the course external ID.
+     * @param {Object}     requestObject                            Request object schema.
+     * @param {Array}      requestObject.users                      Array of user IDs (max 10).
+     * @param {string}     [requestObject.certificatePdfBase64]     A custom certificate to be given for the completions made by this call,
      *                                                              encoded in base64 and up to 5MB.
      * @param {Function}   callback                                 Callback function to handle the response.
      * @param {string}     callback.error                           Error message if any.
@@ -320,13 +341,18 @@ module.exports = function (schoox) {
       requestObject,
       callback
     ) {
+      options = options || {};
+      requestObject = requestObject || {};
+
       const req = {
         externalIds: options.externalIds,
         completedAt: options.completedAt,
+        courseExternalId: options.courseExternalId,
       };
 
       const requestObj = {
-        userIds: requestObject.users,
+        // userIds was the key documented by earlier versions of this wrapper.
+        users: requestObject.users || requestObject.userIds,
         certificatePdfBase64: requestObject.certificatePdfBase64,
       };
 
@@ -346,8 +372,13 @@ module.exports = function (schoox) {
     /**
      * Issues a custom certificate for a specific course for a user.
      *
+     * Can be called as (courseId, requestObject, callback) or (courseId, options, requestObject, callback).
+     *
      * @param {string}     courseId                                     The ID of the course.
+     * @param {Object}     [options]                                    Optional query parameters.
+     * @param {boolean}    [options.courseExternalId]                   When true, courseId is treated as the course external ID.
      * @param {Object}     requestObject                                Request object schema.
+     * @param {Array}      requestObject.users                          Array of user IDs.
      * @param {string}     requestObject.certificatePdfBase64           A custom certificate to be issued for the completions made by this call,
      *                                                                  encoded in base64 and up to 5MB.
      * @param {Function}   callback                                     Callback function to handle the response.
@@ -355,10 +386,28 @@ module.exports = function (schoox) {
      * @param {Object}     callback.body                                Response body containing the result of the operation.
      */
 
-    issueCustomCertificate: function (courseId, requestObject, callback) {
-      const req = {};
+    issueCustomCertificate: function (
+      courseId,
+      options,
+      requestObject,
+      callback
+    ) {
+      // Older 3-argument form: (courseId, requestObject, callback)
+      if (typeof requestObject === 'function') {
+        callback = requestObject;
+        requestObject = options;
+        options = {};
+      }
+
+      options = options || {};
+      requestObject = requestObject || {};
+
+      const req = {
+        courseExternalId: options.courseExternalId,
+      };
 
       const requestObj = {
+        users: requestObject.users,
         certificatePdfBase64: requestObject.certificatePdfBase64,
       };
 

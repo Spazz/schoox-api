@@ -1,5 +1,3 @@
-var extend = require('xtend');
-
 module.exports = function (schoox) {
 	return {
 		//#region GET /users
@@ -7,7 +5,7 @@ module.exports = function (schoox) {
 		/**
 		 * Retrieves a list of academy users based on the specified role.
 		 *
-		 * @param {Object}     options                      Optional parameters.
+		 * @param {Object}     [options]                    Optional parameters.
 		 * @param {string}     [options.role=employee]      Role of the users. Available values are: "employee", "customer", "instructor", and "member". Defaulted to employee
 		 * @param {boolean}    [options.past]               Specify as "true" to list past employees if the given role is "employee". Default value is "false".
 		 * @param {string}     [options.search]             Search by user's firstname or lastname.
@@ -23,6 +21,8 @@ module.exports = function (schoox) {
 		 */
 
 		getUsers: function (options, callback) {
+			options = options || {};
+
 			const req = {
 				role: options.role || 'employee',
 				past: options.past,
@@ -48,14 +48,18 @@ module.exports = function (schoox) {
 		 * @param {string}     userid                       The ID of the user.
 		 * @param {Object}     options                      Optional parameters.
 		 * @param {string}     [options.external_id=false]  Sets whether the ID given is the external_id of the user. By default, the value is "false".
+		 * @param {boolean}    [options.is_email]           Sets whether the ID given is the user's email address. By default, the value is "false".
 		 * @param {Function}   callback                     Callback function to handle the response.
 		 * @param {string}     callback.error               Error message if any.
 		 * @param {Object}     callback.body                Response body containing the details of the user.
 		 *
 		 */
 		getUserDetails: function (userid, options, callback) {
+			options = options || {};
+
 			const req = {
 				external_id: options.external_id || 'false',
+				is_email: options.is_email,
 			};
 
 			schoox._get(`users/${userid}`, req, function (error, body) {
@@ -78,6 +82,8 @@ module.exports = function (schoox) {
 		 */
 
 		getuserBadges: function (userid, options, callback) {
+			options = options || {};
+
 			const req = {
 				external_id: options.external_id,
 			};
@@ -126,15 +132,7 @@ module.exports = function (schoox) {
 			//TODO: Add a check to determine if this is a bulk upload or a single upload and then run the appropriate endpoint.
 			//TODO: Add additional method, inviteUser, which just makes a call to createUser. Might have to add additional logic here to check for that.
 
-			required = {
-				firstname: `String`,
-				lastname: `String`,
-				password: `String`,
-				roles: `String`,
-				unit_ids: `Array`,
-				jobs: `String`,
-			};
-			schoox._post('users', userDetails, function (error, body) {
+			schoox._post('users', {}, userDetails, function (error, body) {
 				callback(error, body);
 			});
 		},
@@ -160,6 +158,8 @@ module.exports = function (schoox) {
 		 *
 		 */
 		editUser: function (userid, options, userData, callback) {
+			options = options || {};
+
 			const req = {
 				external_id: options.external_id,
 			};
@@ -183,6 +183,8 @@ module.exports = function (schoox) {
 		 *
 		 */
 		removeUser: function (userid, options, callback) {
+			options = options || {};
+
 			const req = {
 				external_id: options.external_id,
 			};
@@ -193,7 +195,7 @@ module.exports = function (schoox) {
 		},
 		//#endregion
 
-		//#region POST /users
+		//#region PUT /users/:userid/reactivate
 		/**
 		 * Reactivates a Past Employee as Employee. You can use the User Id or his/her external_id.
 		 *
@@ -202,24 +204,25 @@ module.exports = function (schoox) {
 		 * @param {string}    [options.external_id]    Sets whether the ID given is the external.
 		 * @param {Function}  callback                 Callback function to handle the response.
 		 * @param {string}    callback.error           Error message if any.
-		 * @param {Object}    callback.body            Response body containing the details of the deleted user.
+		 * @param {Object}    callback.body            Response body. Empty on success (204).
 		 *
 		 */
 
 		reactivateUser: function (userid, options, callback) {
-			if (options.external_id === true) {
-				requestObject = {
-					external_id: userid,
-				};
-			} else {
-				requestObject = {
-					id: userid,
-				};
-			}
+			options = options || {};
 
-			schoox._post(`users/${userid}`, {}, function (error, body) {
-				callback(error, body);
-			});
+			const req = {
+				external_id: options.external_id,
+			};
+
+			schoox._put(
+				`users/${userid}/reactivate`,
+				req,
+				undefined,
+				function (error, body) {
+					callback(error, body);
+				}
+			);
 		},
 		//#endregion
 
@@ -227,7 +230,11 @@ module.exports = function (schoox) {
 		/**
 		 * Creates a new job. You can also use external_id.
 		 *
-		 * @param {Object}    jobDetails      Details of the job to be created.
+		 * @param {Object}    jobDetails                  Details of the job to be created.
+		 * @param {string}    jobDetails.name             Required, name of the job.
+		 * @param {string}    [jobDetails.report_id]      Report ID of the job.
+		 * @param {string}    [jobDetails.external_id]    External ID of the job.
+		 * @param {string}    [jobDetails.description]    Description of the job.
 		 * @param {Function}  callback        Callback function to handle the response.
 		 * @param {string}    callback.error  Error message if any.
 		 * @param {Object}    callback.body   Response body containing the details of the created job.
@@ -241,13 +248,14 @@ module.exports = function (schoox) {
 				name: jobDetails.name,
 				report_id: jobDetails.report_id,
 				external_id: jobDetails.external_id,
+				description: jobDetails.description,
 			};
 
-			schoox._post('jobs', req, function (error, body) {
+			schoox._post('jobs', {}, req, function (error, body) {
 				callback(error, body);
 			});
 		},
-		//#region
+		//#endregion
 
 		//#region PUT /jobs/:jobid
 
@@ -261,14 +269,17 @@ module.exports = function (schoox) {
 		 *                                              By default, the value is "false".
 		 * @param {string}     options.title            Sets whether the ID given is the current title of the Job.
 		 *                                              By default, the value is "false".
-		 * @param {Object}     requestObj
 		 * @param {string}     requestObj.name          New name for the job.
+		 * @param {string}     [requestObj.report_id]   New report ID for the job.
+		 * @param {string}     [requestObj.description] New description for the job.
 		 * @param {Function}   callback                 Callback function to handle the response.
 		 * @param {string}     callback.error           Error message if any.
 		 * @param {Object}     callback.body            Response body containing the result of the operation.
 		 */
 
 		editJob: function (jobId, options, requestObj, callback) {
+			options = options || {};
+
 			const req = {
 				external_id: options.external_id,
 				title: options.title,
@@ -295,6 +306,8 @@ module.exports = function (schoox) {
 		 *
 		 */
 		deleteJob: function (jobid, options, callback) {
+			options = options || {};
+
 			const req = {
 				external_id: options.external_id,
 				title: options.title,
@@ -320,6 +333,8 @@ module.exports = function (schoox) {
 		 *
 		 */
 		listJobs: function (options, callback) {
+			options = options || {};
+
 			const reqs = {
 				search: options.search,
 				start: options.start,
@@ -348,6 +363,8 @@ module.exports = function (schoox) {
 		 */
 
 		updateUsersRoles: function (userid, options, callback) {
+			options = options || {};
+
 			const options1 = {
 				external_id: options.external_id,
 			};
@@ -381,6 +398,8 @@ module.exports = function (schoox) {
 		 */
 
 		updateUsersJobs: function (userid, options, callback) {
+			options = options || {};
+
 			const req = {
 				external_id: options.external_id,
 			};
@@ -405,6 +424,8 @@ module.exports = function (schoox) {
 		 *
 		 */
 		addUnitsToUser: function (userId, options, callback) {
+			options = options || {};
+
 			const params = {
 				external_id: options.external_id,
 				title: options.title,
@@ -427,7 +448,7 @@ module.exports = function (schoox) {
 		/**
 		 * Changes the name and/or the above units of a Unit.
 		 *
-		 * @param {integer}		unitId					 	Required, id of the user
+		 * @param {integer}		unitId					 	Required, id of the unit
 		 * @param {Object}		options					 	Required, {above_ids: [12345, 123456, ...]}
 		 * @param {boolean}		options.external_id      	Sets whether the Unit ID given is the external ID.
 		 * @param {boolean}		options.title             	Sets whether the id given is the current ittle of the Unit.
@@ -438,6 +459,8 @@ module.exports = function (schoox) {
 		 *
 		 */
 		editUnit: function (unitId, options, callback) {
+			options = options || {};
+
 			const req = {
 				external_id: options.external_id,
 				title: options.title,
@@ -464,6 +487,7 @@ module.exports = function (schoox) {
 		 */
 		createBulkUnits: function (options, callback) {
 			//TODO: Delete this once you have rolled it into the original create method.
+			options = options || {};
 
 			const reqObj = options.units;
 
@@ -507,64 +531,54 @@ module.exports = function (schoox) {
 		 *
 		 * @param {String}  userId          Required, userID of the user you want to update above units on
 		 * @param {Array}   aboveUnits      Required, above units you want to add to the user
-		 * @param {Object}  options			Optional, {external_id: String, title: String}
+		 * @param {Object}  [options]				Optional parameters.
+		 * @param {boolean} [options.external_id]	Sets whether the userId given is the external_id of the User.
+		 * @param {boolean} [options.title]			Sets whether the values given are the titles of the Above Units.
 		 * @callback		complete
 		 * @memberof        Schoox
 		 * @method          addAboveUnitstoUser
 		 */
 		addAboveUnitstoUser: function (userId, aboveUnits, options, callback) {
+			options = options || {};
+
+			const req = {
+				external_id: options.external_id,
+				title: options.title,
+			};
+
 			schoox._put(
 				`users/${userId}/aboves`,
-				options,
+				req,
 				aboveUnits,
-				function (error, res, body) {
-					callback(error, res, body);
+				function (error, body) {
+					callback(error, body);
 				}
 			);
 		},
 		//#endregion
 
-		//#region PUT /users/:userid/jobs
-		/**
-		 * Edit the jobs of a given user by an array of units/above units & their job Ids.
-		 * User must be previously assigned to the specified units & above units.
-		 *
-		 * @param {String}   userId          Required, ID of the user you want to
-		 * @param {Array} 	data			ID of the user you want to add units to
-		 * @param {Object}	options			Optional
-		 * @callback		    complete
-		 * @memberof         Schoox
-		 * @method           updateUsersJobs
-		 */
-		updateUsersJobs: function (userId, body, callback) {
-			schoox._put(
-				`users/${userId}/jobs`,
-				args,
-				body,
-				function (error, res, body) {
-					callback(error, res, body);
-				}
-			);
-		},
-		//#endregion
-
-		//#region DEL /units/:userid
+		//#region DELETE /units/:unitid
 		/**
 		 * Deletes a specific Unit.
 		 *
-		 * @param       {integer}	unitId			    Required, id of the unit
-		 * @param       {Object}	_options			    Optional settings
-		 * @param       {String}    options.title       Sets whether the id given is the current title of the Unit. By default, the value is "false"
-		 * @param       {String}    options.external_id Sets whether the id given is the external_id of the Unit. By default, the value is "false"
-		 * @callback                callback
-		 * @param       {String}    error               Returns any error messages
-		 * @param       {JSON}      body                Returns the call body
-		 * @memberof Schoox
-		 * @method dashboardGetUsersCurriculumProgress
+		 * @param {integer}		unitId					Required, id of the unit
+		 * @param {Object}		[options]				Optional parameters.
+		 * @param {boolean}		[options.title]			Sets whether the id given is the current title of the Unit. By default, the value is "false"
+		 * @param {boolean}		[options.external_id]	Sets whether the id given is the external_id of the Unit. By default, the value is "false"
+		 * @param {Function}	callback				Callback function to handle the response.
+		 * @param {string}		callback.error			Error message if any.
+		 * @param {Object}		callback.body			Response body containing the result of the operation.
 		 */
 
-		deleteUnit: function (unitId, _options, callback) {
-			schoox._delete(`units/${unitId}`, function (error, body) {
+		deleteUnit: function (unitId, options, callback) {
+			options = options || {};
+
+			const req = {
+				title: options.title,
+				external_id: options.external_id,
+			};
+
+			schoox._delete(`units/${unitId}`, req, function (error, body) {
 				callback(error, body);
 			});
 		},
@@ -573,6 +587,8 @@ module.exports = function (schoox) {
 		//#region GET /users/:eventid/events
 		/**
 		 * Checks whether users (max. 10/request) are registered in a future Event.
+		 *
+		 * @deprecated This endpoint is no longer in the Schoox API documentation and may be removed.
 		 * @param {string}    eventid           Required, ID of the event you want to check.
 		 * @param {array}     userIDs           Array of user IDs to check.
 		 * @param {Function}  callback          Callback function to handle the response.
