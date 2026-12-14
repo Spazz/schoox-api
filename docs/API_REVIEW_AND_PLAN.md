@@ -3,7 +3,7 @@
 Reviewed against the live Schoox API documentation at https://app.schoox.com/api-docs on 2026-12-14.
 The docs list 151 endpoints across 15 sections. This wrapper currently has code for 64 of them, and 14 of those 64 have bugs that stop them from working. That puts it at about 40% complete, not the 80% the README says.
 
-**Progress:** Phases 1 to 3 are done (core client, all 14 bug fixes, and the new `units`, `aboves`, `jobs` and `types` modules). `curriculums.getUserCurriculums` was moved to its new path as part of B3, so Phase 4 has 15 endpoints left. Coverage is now 83 of 151 endpoints, with no known broken methods.
+**Status: complete.** All 8 phases are done. The package is versioned 3.0.0 but not yet published to npm. All 151 endpoints are implemented, and the unit tests call every one of them. Nothing has been run against the live API yet: use `npm run test:live` with real credentials to check. The optional items in 1.6 (Promise support, bulk limit checks) were not done.
 
 Part 1 lists what should change in the existing code. Part 2 is the plan to finish the wrapper. All new code follows the format that `users.js` and `dashboard.js` already use. Appendix A has every endpoint and its status.
 
@@ -274,7 +274,7 @@ With all phases done, the wrapper covers 151 of 151 endpoints.
 
 ## Appendix A: Endpoint coverage
 
-Legend: OK = implemented, NEW = missing. The B-numbers point to the Part 1 fix that each method needed.
+Legend: OK = implemented. The B-numbers point to the Part 1 fix that each method needed.
 
 ### Users
 | Status | Endpoint | Method |
@@ -283,23 +283,23 @@ Legend: OK = implemented, NEW = missing. The B-numbers point to the Part 1 fix t
 | OK | GET /users/{userId} | `users.getUserDetails` (add `is_email`) |
 | OK | GET /users/{userId}/badges | `users.getuserBadges` |
 | OK | POST /users | `users.createandAddUser` |
-| NEW | POST /users/bulk | `users.createBulkUsers` |
-| NEW | POST /users/invite | `users.inviteUser` |
-| NEW | POST /users/bulk/invite | `users.inviteBulkUsers` |
+| OK | POST /users/bulk | `users.createBulkUsers` |
+| OK | POST /users/invite | `users.inviteUser` |
+| OK | POST /users/bulk/invite | `users.inviteBulkUsers` |
 | OK | PUT /users/{userId} | `users.editUser` |
 | OK | DELETE /users/{userId} | `users.removeUser` |
 | OK | PUT /users/{userId}/reactivate | `users.reactivateUser` (B11) |
 | OK | PUT /users/{userId}/roles | `users.updateUsersRoles` |
 | OK | PUT /users/{userId}/jobs | `users.updateUsersJobs` (B8) |
 | OK | PUT /users/{userId}/units | `users.addUnitsToUser` |
-| NEW | DELETE /users/{userId}/units/{unitId} | `users.removeUnitFromUser` |
+| OK | DELETE /users/{userId}/units/{unitId} | `users.removeUnitFromUser` |
 | OK | PUT /users/{userId}/aboves | `users.addAboveUnitstoUser` |
-| NEW | DELETE /users/{userId}/aboves/{aboveId} | `users.removeAboveUnitFromUser` |
-| NEW | PUT /users/{userId}/courses | `users.assignCourses` |
-| NEW | PUT /users/{userId}/coursesUnassign | `users.unassignCourses` |
-| NEW | PUT /users/{userId}/curricula | `users.assignCurricula` |
-| NEW | PUT /users/{userId}/curriculaUnassign | `users.unassignCurricula` |
-| NEW | PUT /users/{userId}/lectures | `users.editLectureProgress` |
+| OK | DELETE /users/{userId}/aboves/{aboveId} | `users.removeAboveUnitFromUser` |
+| OK | PUT /users/{userId}/courses | `users.assignCourses` |
+| OK | PUT /users/{userId}/coursesUnassign | `users.unassignCourses` |
+| OK | PUT /users/{userId}/curricula | `users.assignCurricula` |
+| OK | PUT /users/{userId}/curriculaUnassign | `users.unassignCurricula` |
+| OK | PUT /users/{userId}/lectures | `users.editLectureProgress` |
 
 ### Units (`units.js`)
 | Status | Endpoint | Method |
@@ -379,9 +379,9 @@ Legend: OK = implemented, NEW = missing. The B-numbers point to the Part 1 fix t
 | OK | GET /courses/{courseId}/skills | `courses.getCourseSkills` |
 | OK | PUT /courses/{courseId}/completeByAdmin | `courses.completeCourseByAdmin` (B6) |
 | OK | PUT /courses/{courseId}/issueCustomCertificate | `courses.issueCustomCertificate` (B7) |
-| NEW | PUT /courses/{courseId}/obligeToRetake | `courses.obligeToRetakeCourse` |
-| NEW | PUT /courses/{courseId}/selfEnroll | `courses.selfEnrollUsers` |
-| NEW | PUT /courses/{courseId}/selfUnenroll | `courses.selfUnenrollUsers` |
+| OK | PUT /courses/{courseId}/obligeToRetake | `courses.obligeToRetakeCourse` |
+| OK | PUT /courses/{courseId}/selfEnroll | `courses.selfEnrollUsers` |
+| OK | PUT /courses/{courseId}/selfUnenroll | `courses.selfUnenrollUsers` |
 
 ### Curriculums (Learning Paths)
 | Status | Endpoint | Method |
@@ -390,9 +390,9 @@ Legend: OK = implemented, NEW = missing. The B-numbers point to the Part 1 fix t
 | OK | GET /curriculums/user/{userId} | `curriculums.getUserCurriculums` (B3) |
 | OK | GET /curriculums/{curriculumId} | `curriculums.getCurriculumDetails` (B4) |
 | OK | GET /curriculums/{curriculumId}/students | `curriculums.getCurriculumStudents` |
-| NEW | GET /curriculums/courses | `curriculums.listCurriculumCourses` |
+| OK | GET /curriculums/courses | `curriculums.listCurriculumCourses` |
 | OK | PUT /curriculums/{curriculumId}/completeByAdmin | `curriculums.completeCurriculumByAdmin` (B5) |
-| NEW | PUT /curriculums/{curriculumId}/obligeToRetake | `curriculums.obligeToRetakeCurriculum` |
+| OK | PUT /curriculums/{curriculumId}/obligeToRetake | `curriculums.obligeToRetakeCurriculum` |
 
 ### Exams
 | Status | Endpoint | Method |
@@ -401,10 +401,10 @@ Legend: OK = implemented, NEW = missing. The B-numbers point to the Part 1 fix t
 | OK | GET /exams/{examId}/students | `exams.getEnrolledUsersInExam` |
 | OK | GET /exams/{examId}/students/{userId} | `exams.getExamPerformanceForUser` |
 
-### Events (new `events.js`): 26 NEW
+### Events (`events.js`): 26 OK
 All 13 endpoints under `/events/ilt` and the matching 13 under `/events/vc`. See Phase 5.
 
-### Skills (new `skills.js`): 27 NEW
+### Skills (`skills.js`): 27 OK
 See Phase 6.
 
 ### Badges, Content, Groups, Usage
@@ -423,4 +423,4 @@ See Phase 6.
 ### Not in the current docs
 | Endpoint | Method | Action |
 |----------|--------|--------|
-| GET /users/{eventId}/events | `users.getRegisteredUsersFutureEvents` | Remove, or mark `@deprecated` |
+| GET /users/{eventId}/events | `users.getRegisteredUsersFutureEvents` | Marked `@deprecated` |

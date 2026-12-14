@@ -1,7 +1,7 @@
 {
   "name": "schoox-api-wrapper",
-  "version": "2.0.4",
-  "description": "nodejs wrapper for Schoox API",
+  "version": "3.0.0",
+  "description": "Node.js wrapper for the Schoox API",
   "main": "api/schoox.js",
   "keywords": [
     "schoox",
