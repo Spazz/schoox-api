@@ -81,7 +81,7 @@ class Schoox {
 			},
 			function (error) {
 				callback(Schoox._toError(error, method, url), {});
-			}
+			},
 		);
 	}
 

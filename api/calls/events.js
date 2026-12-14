@@ -336,7 +336,13 @@ module.exports = function (schoox) {
 		 * @param {string}      callback.error              Error message if any.
 		 * @param {Object}      callback.body               Response body containing the result for each user.
 		 */
-		selfRegisterUsers: function (type, eventId, options, requestObject, callback) {
+		selfRegisterUsers: function (
+			type,
+			eventId,
+			options,
+			requestObject,
+			callback,
+		) {
 			const url = eventsUrl(type, `/${eventId}/selfRegister`);
 			if (!url) return fail(type, callback);
 
@@ -366,7 +372,13 @@ module.exports = function (schoox) {
 		 * @param {string}      callback.error              Error message if any.
 		 * @param {Object}      callback.body               Response body containing the result for each user.
 		 */
-		cancelEventRegistration: function (type, eventId, options, requestObject, callback) {
+		cancelEventRegistration: function (
+			type,
+			eventId,
+			options,
+			requestObject,
+			callback,
+		) {
 			const url = eventsUrl(type, `/${eventId}/cancelRegistration`);
 			if (!url) return fail(type, callback);
 

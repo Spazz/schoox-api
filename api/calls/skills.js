@@ -98,7 +98,7 @@ module.exports = function (schoox) {
 				{},
 				function (error, body) {
 					callback(error, body);
-				}
+				},
 			);
 		},
 		//#endregion
@@ -144,7 +144,7 @@ module.exports = function (schoox) {
 				requestObject,
 				function (error, body) {
 					callback(error, body);
-				}
+				},
 			);
 		},
 		//#endregion
@@ -168,7 +168,7 @@ module.exports = function (schoox) {
 				requestObject,
 				function (error, body) {
 					callback(error, body);
-				}
+				},
 			);
 		},
 		//#endregion
@@ -219,7 +219,7 @@ module.exports = function (schoox) {
 				requestObject,
 				function (error, body) {
 					callback(error, body);
-				}
+				},
 			);
 		},
 		//#endregion
@@ -263,7 +263,13 @@ module.exports = function (schoox) {
 		 * @param {string}      callback.error              Error message if any.
 		 * @param {Object}      callback.body               Response body. Empty on success (204).
 		 */
-		connectSkillToJob: function (skillId, jobId, options, requestObject, callback) {
+		connectSkillToJob: function (
+			skillId,
+			jobId,
+			options,
+			requestObject,
+			callback,
+		) {
 			options = options || {};
 
 			const req = {
@@ -276,7 +282,7 @@ module.exports = function (schoox) {
 				requestObject,
 				function (error, body) {
 					callback(error, body);
-				}
+				},
 			);
 		},
 		//#endregion
@@ -306,7 +312,7 @@ module.exports = function (schoox) {
 				requestObject,
 				function (error, body) {
 					callback(error, body);
-				}
+				},
 			);
 		},
 		//#endregion
@@ -329,9 +335,14 @@ module.exports = function (schoox) {
 				external_id: options.external_id,
 			};
 
-			schoox._put('skills/jobs/bulk', req, requestObject, function (error, body) {
-				callback(error, body);
-			});
+			schoox._put(
+				'skills/jobs/bulk',
+				req,
+				requestObject,
+				function (error, body) {
+					callback(error, body);
+				},
+			);
 		},
 		//#endregion
 
@@ -376,7 +387,7 @@ module.exports = function (schoox) {
 				undefined,
 				function (error, body) {
 					callback(error, body);
-				}
+				},
 			);
 		},
 		//#endregion
@@ -399,9 +410,14 @@ module.exports = function (schoox) {
 				external_id: options.external_id,
 			};
 
-			schoox._post('skills/users/bulk', req, requestObject, function (error, body) {
-				callback(error, body);
-			});
+			schoox._post(
+				'skills/users/bulk',
+				req,
+				requestObject,
+				function (error, body) {
+					callback(error, body);
+				},
+			);
 		},
 		//#endregion
 
@@ -421,7 +437,7 @@ module.exports = function (schoox) {
 				{},
 				function (error, body) {
 					callback(error, body);
-				}
+				},
 			);
 		},
 		//#endregion
@@ -450,7 +466,7 @@ module.exports = function (schoox) {
 				req,
 				function (error, body) {
 					callback(error, body);
-				}
+				},
 			);
 		},
 		//#endregion
@@ -496,7 +512,7 @@ module.exports = function (schoox) {
 				undefined,
 				function (error, body) {
 					callback(error, body);
-				}
+				},
 			);
 		},
 		//#endregion
@@ -518,7 +534,7 @@ module.exports = function (schoox) {
 				undefined,
 				function (error, body) {
 					callback(error, body);
-				}
+				},
 			);
 		},
 		//#endregion
@@ -540,7 +556,7 @@ module.exports = function (schoox) {
 				undefined,
 				function (error, body) {
 					callback(error, body);
-				}
+				},
 			);
 		},
 		//#endregion
@@ -563,7 +579,13 @@ module.exports = function (schoox) {
 		 * @param {string}      callback.error                  Error message if any.
 		 * @param {Object}      callback.body                   Response body. Empty on success (204).
 		 */
-		assessUserJobSkills: function (jobId, userId, options, requestObject, callback) {
+		assessUserJobSkills: function (
+			jobId,
+			userId,
+			options,
+			requestObject,
+			callback,
+		) {
 			options = options || {};
 
 			const req = {
@@ -579,7 +601,7 @@ module.exports = function (schoox) {
 				requestObject,
 				function (error, body) {
 					callback(error, body);
-				}
+				},
 			);
 		},
 		//#endregion
@@ -601,7 +623,13 @@ module.exports = function (schoox) {
 		 * @param {string}      callback.error                  Error message if any.
 		 * @param {Object}      callback.body                   Response body. Empty on success (204).
 		 */
-		assessUserSkill: function (skillId, userId, options, requestObject, callback) {
+		assessUserSkill: function (
+			skillId,
+			userId,
+			options,
+			requestObject,
+			callback,
+		) {
 			options = options || {};
 
 			const req = {
@@ -616,7 +644,7 @@ module.exports = function (schoox) {
 				requestObject,
 				function (error, body) {
 					callback(error, body);
-				}
+				},
 			);
 		},
 		//#endregion
@@ -637,7 +665,7 @@ module.exports = function (schoox) {
 				{},
 				function (error, body) {
 					callback(error, body);
-				}
+				},
 			);
 		},
 		//#endregion
@@ -658,7 +686,7 @@ module.exports = function (schoox) {
 				{},
 				function (error, body) {
 					callback(error, body);
-				}
+				},
 			);
 		},
 		//#endregion
@@ -679,7 +707,7 @@ module.exports = function (schoox) {
 				{},
 				function (error, body) {
 					callback(error, body);
-				}
+				},
 			);
 		},
 		//#endregion

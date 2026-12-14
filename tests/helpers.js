@@ -19,7 +19,10 @@ function makeClient(reply, env, options) {
 			return reply(config);
 		}
 
-		return Promise.resolve({ status: 200, data: reply === undefined ? { ok: true } : reply });
+		return Promise.resolve({
+			status: 200,
+			data: reply === undefined ? { ok: true } : reply,
+		});
 	};
 
 	const api = new Schoox('123', 'secret-key', env, options);

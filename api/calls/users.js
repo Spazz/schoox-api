@@ -220,7 +220,7 @@ module.exports = function (schoox) {
 				undefined,
 				function (error, body) {
 					callback(error, body);
-				}
+				},
 			);
 		},
 		//#endregion
@@ -255,7 +255,7 @@ module.exports = function (schoox) {
 				req,
 				function (error, body) {
 					callback(error, body);
-				}
+				},
 			);
 		},
 		//#endregion
@@ -317,7 +317,7 @@ module.exports = function (schoox) {
 				reqObj,
 				function (error, body) {
 					callback(error, body);
-				}
+				},
 			);
 		},
 		//#endregion
@@ -349,7 +349,7 @@ module.exports = function (schoox) {
 				aboveUnits,
 				function (error, body) {
 					callback(error, body);
-				}
+				},
 			);
 		},
 		//#endregion
@@ -459,7 +459,7 @@ module.exports = function (schoox) {
 				req,
 				function (error, body) {
 					callback(error, body);
-				}
+				},
 			);
 		},
 		//#endregion
@@ -490,7 +490,7 @@ module.exports = function (schoox) {
 				req,
 				function (error, body) {
 					callback(error, body);
-				}
+				},
 			);
 		},
 		//#endregion
@@ -523,7 +523,7 @@ module.exports = function (schoox) {
 				requestObject,
 				function (error, body) {
 					callback(error, body);
-				}
+				},
 			);
 		},
 		//#endregion
@@ -554,7 +554,7 @@ module.exports = function (schoox) {
 				requestObject,
 				function (error, body) {
 					callback(error, body);
-				}
+				},
 			);
 		},
 		//#endregion
@@ -587,7 +587,7 @@ module.exports = function (schoox) {
 				requestObject,
 				function (error, body) {
 					callback(error, body);
-				}
+				},
 			);
 		},
 		//#endregion
@@ -618,7 +618,7 @@ module.exports = function (schoox) {
 				requestObject,
 				function (error, body) {
 					callback(error, body);
-				}
+				},
 			);
 		},
 		//#endregion
@@ -651,7 +651,7 @@ module.exports = function (schoox) {
 				requestObject,
 				function (error, body) {
 					callback(error, body);
-				}
+				},
 			);
 		},
 		//#endregion

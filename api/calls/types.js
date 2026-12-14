@@ -45,14 +45,9 @@ module.exports = function (schoox) {
 		 * @param {Object}      callback.body           Response body. Empty on success (204).
 		 */
 		editType: function (typeId, requestObject, callback) {
-			schoox._put(
-				`types/${typeId}`,
-				{},
-				requestObject,
-				function (error, body) {
-					callback(error, body);
-				}
-			);
+			schoox._put(`types/${typeId}`, {}, requestObject, function (error, body) {
+				callback(error, body);
+			});
 		},
 		//#endregion
 

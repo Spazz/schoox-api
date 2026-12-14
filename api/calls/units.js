@@ -121,7 +121,7 @@ module.exports = function (schoox) {
 				requestObject,
 				function (error, body) {
 					callback(error, body);
-				}
+				},
 			);
 		},
 		//#endregion
@@ -178,7 +178,7 @@ module.exports = function (schoox) {
 				undefined,
 				function (error, body) {
 					callback(error, body);
-				}
+				},
 			);
 		},
 		//#endregion
@@ -207,7 +207,7 @@ module.exports = function (schoox) {
 				undefined,
 				function (error, body) {
 					callback(error, body);
-				}
+				},
 			);
 		},
 		//#endregion
@@ -230,13 +230,9 @@ module.exports = function (schoox) {
 				title: options.title,
 			};
 
-			schoox._delete(
-				`units/archived/${unitId}`,
-				req,
-				function (error, body) {
-					callback(error, body);
-				}
-			);
+			schoox._delete(`units/archived/${unitId}`, req, function (error, body) {
+				callback(error, body);
+			});
 		},
 		//#endregion
 

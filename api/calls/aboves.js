@@ -120,7 +120,7 @@ module.exports = function (schoox) {
 				requestObject,
 				function (error, body) {
 					callback(error, body);
-				}
+				},
 			);
 		},
 		//#endregion

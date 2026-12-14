@@ -17,20 +17,42 @@ test('sends the API key in the X-API-KEY header and acadId in the query string',
 
 test('picks the base URL from env', () => {
 	assert.strictEqual(makeClient().api.baseURL, 'https://api.schoox.com/v1');
-	assert.strictEqual(makeClient(undefined, 'prod').api.baseURL, 'https://api.schoox.com/v1');
-	assert.strictEqual(makeClient(undefined, 'stage').api.baseURL, 'https://staging.schoox.com/api/v1');
-	assert.strictEqual(makeClient(undefined, 'https://example.test/v1').api.baseURL, 'https://example.test/v1');
+	assert.strictEqual(
+		makeClient(undefined, 'prod').api.baseURL,
+		'https://api.schoox.com/v1',
+	);
+	assert.strictEqual(
+		makeClient(undefined, 'stage').api.baseURL,
+		'https://staging.schoox.com/api/v1',
+	);
+	assert.strictEqual(
+		makeClient(undefined, 'https://example.test/v1').api.baseURL,
+		'https://example.test/v1',
+	);
 });
 
 test('every verb passes back response.data', async () => {
 	const { api, sent } = makeClient({ id: 7 });
 
-	assert.deepStrictEqual((await call((cb) => api._get('a', {}, cb))).body, { id: 7 });
-	assert.deepStrictEqual((await call((cb) => api._put('a', {}, { x: 1 }, cb))).body, { id: 7 });
-	assert.deepStrictEqual((await call((cb) => api._post('a', { q: 1 }, { x: 1 }, cb))).body, { id: 7 });
-	assert.deepStrictEqual((await call((cb) => api._delete('a', {}, cb))).body, { id: 7 });
+	assert.deepStrictEqual((await call((cb) => api._get('a', {}, cb))).body, {
+		id: 7,
+	});
+	assert.deepStrictEqual(
+		(await call((cb) => api._put('a', {}, { x: 1 }, cb))).body,
+		{ id: 7 },
+	);
+	assert.deepStrictEqual(
+		(await call((cb) => api._post('a', { q: 1 }, { x: 1 }, cb))).body,
+		{ id: 7 },
+	);
+	assert.deepStrictEqual((await call((cb) => api._delete('a', {}, cb))).body, {
+		id: 7,
+	});
 
-	assert.deepStrictEqual(sent.map((c) => c.method), ['get', 'put', 'post', 'delete']);
+	assert.deepStrictEqual(
+		sent.map((c) => c.method),
+		['get', 'put', 'post', 'delete'],
+	);
 	assert.deepStrictEqual(sent[2].params, { q: 1, acadId: '123' });
 	assert.deepStrictEqual(sent[2].data, { x: 1 });
 	assert.strictEqual('data' in sent[0], false);
@@ -41,8 +63,8 @@ test('errors carry status, method, url and the plain-text message', async () => 
 		Promise.reject(
 			Object.assign(new Error('Request failed with status code 429'), {
 				response: { status: 429, data: 'Too many requests. Limit 2000.' },
-			})
-		)
+			}),
+		),
 	);
 
 	const { error, body } = await call((cb) => api._get('users', {}, cb));
@@ -70,7 +92,13 @@ test('does not log requests unless debug is on', async () => {
 		await call((cb) => makeClient().api._get('usage', {}, cb));
 		assert.strictEqual(logged.length, 0);
 
-		await call((cb) => makeClient(undefined, undefined, { debug: true }).api._get('usage', {}, cb));
+		await call((cb) =>
+			makeClient(undefined, undefined, { debug: true }).api._get(
+				'usage',
+				{},
+				cb,
+			),
+		);
 		assert.deepStrictEqual(logged, ['GET: usage']);
 	} finally {
 		console.log = realLog;

@@ -77,7 +77,7 @@ module.exports = function (schoox) {
 				options,
 				function (error, body) {
 					callback(error, body);
-				}
+				},
 			);
 		},
 		//#endregion
@@ -101,7 +101,7 @@ module.exports = function (schoox) {
 				options,
 				function (error, body) {
 					callback(error, body);
-				}
+				},
 			);
 		},
 
@@ -132,7 +132,7 @@ module.exports = function (schoox) {
 				options,
 				function (error, body) {
 					callback(error, body);
-				}
+				},
 			);
 		},
 		//#endregion
@@ -158,7 +158,7 @@ module.exports = function (schoox) {
 				options,
 				function (error, body) {
 					callback(error, body);
-				}
+				},
 			);
 		},
 		//#endregion
@@ -182,7 +182,7 @@ module.exports = function (schoox) {
 				options,
 				function (error, body) {
 					callback(error, body);
-				}
+				},
 			);
 		},
 		//#endregion
@@ -206,7 +206,7 @@ module.exports = function (schoox) {
 				options,
 				function (error, body) {
 					callback(error, body);
-				}
+				},
 			);
 		},
 		//#endregion
@@ -309,7 +309,7 @@ module.exports = function (schoox) {
 			courseid,
 			userid,
 			options,
-			callback
+			callback,
 		) {
 			options = options || {};
 
@@ -322,7 +322,7 @@ module.exports = function (schoox) {
 				req,
 				function (error, body) {
 					callback(error, body);
-				}
+				},
 			);
 		},
 		//#endregion
@@ -394,7 +394,7 @@ module.exports = function (schoox) {
 				req,
 				function (error, body) {
 					callback(error, body);
-				}
+				},
 			);
 		},
 		//#endregion
@@ -416,7 +416,7 @@ module.exports = function (schoox) {
 			curriculumId,
 			userId,
 			options,
-			callback
+			callback,
 		) {
 			options = options || {};
 
@@ -430,7 +430,7 @@ module.exports = function (schoox) {
 				req,
 				function (error, body) {
 					callback(error, body);
-				}
+				},
 			);
 		},
 		//#endregion
