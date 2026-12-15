@@ -1,17 +1,11 @@
-module.exports = function (schoox) {
-  return {
-    //#region GET /usage
-    /**
-     * Returns the remaining calls according to your plan.
-     * @callback        complete
-     * @memberof        Schoox
-     * @method          getUsage
-     */
-    getUsage: function (callback) {
-      options = {};
-      schoox._get('usage', options, function (err, body) {
-        callback(err, body);
-      });
-    },
-  };
+// Endpoint table for the usage module. See api/endpoint.js for the row format.
+
+module.exports = {
+	//#region GET /usage
+	/** Returns the calls remaining in the current one-minute window for your API key. This call also counts against the window it reports. */
+	getUsage: {
+		get: 'usage',
+		args: [],
+	},
+	//#endregion
 };

@@ -1,7 +1,7 @@
 {
   "name": "schoox-api-wrapper",
-  "version": "2.0.4",
-  "description": "nodejs wrapper for Schoox API",
+  "version": "3.1.0",
+  "description": "Node.js wrapper for the Schoox API",
   "main": "api/schoox.js",
   "keywords": [
     "schoox",
@@ -16,11 +16,16 @@
     "url": "https://github.com/Spazz/schoox-api/issues"
   },
   "engines": {
-    "node": ">= 8"
+    "node": ">=18"
   },
   "license": "MIT",
-  "dependencies": {
-    "axios": "^1.4.0",
-    "xtend": "^4.0.1"
-  }
+  "scripts": {
+    "test": "node --test tests/core.test.js tests/fixes.test.js tests/org-structure.test.js tests/endpoints.test.js tests/existing.test.js tests/client.test.js",
+    "test:live": "node --test tests/live.test.js",
+    "format": "prettier --write api tests"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3"
+  },
+  "types": "api/schoox.d.ts"
 }

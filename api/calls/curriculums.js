@@ -1,136 +1,82 @@
-module.exports = function (schoox) {
-  return {
-    //#region GET /curriculums
+// Endpoint table for the curriculums module. See api/endpoint.js for the row format.
+const { onlyTrue } = require('../endpoint');
 
-    /**
-     * Returns a list of a user's enrolled & created curriculums with extended details by his/her Schoox ID.
-     *
-     * @param {number}     userId                The Schoox ID of the user.
-     * @param {Object}     [options]             Optional parameters.
-     * @param {number}     [options.userId]      User's ID you want to retrieve his/her curriculum list view
-     * @param {boolean}    [options.external_id] Sets whether the userId given is the external_id of the User. By default, the value is "false".
-     * @param {number}     [options.start]       Starting position.
-     * @param {number}     [options.limit]       Maximum size of retrieved curriculums. Defaults to 100.
-     * @param {Function}   callback              Callback function to handle the response.
-     * @param {string}     callback.error        Error message if any.
-     * @param {Array}      callback.body         Response body containing the list of the user's curriculums with extended details.
-     */
+module.exports = {
+	//#region GET /curriculums
+	/** Returns a list of all Learning Paths (curriculums). */
+	listCurriculums: {
+		get: 'curriculums',
+		args: ['options'],
+		query: ['userId', 'external_id', 'status', 'start', 'limit'],
+	},
+	//#endregion
 
-    getUserCurriculums: function (options, callback) {
-      const req = {
-        acadId: options.acadId,
-        apikey: options.apikey,
-        userId: userId,
-        external_id: options.external_id,
-        start: options.start,
-        limit: options.limit,
-      };
+	//#region GET /curriculums/user/:userid
+	/** Returns a list of all Learning Paths (curriculums) for a specific user. */
+	getUserCurriculums: {
+		get: 'curriculums/user/:userId',
+		args: ['userId', 'options'],
+		query: ['external_id', 'status', 'start', 'limit'],
+		// 2.x took (options) and listed curriculums. That form still works.
+		redirect: (userId, options) =>
+			typeof userId === 'object' && userId !== null && options === undefined
+				? 'listCurriculums'
+				: undefined,
+	},
+	//#endregion
 
-      schoox._get(`curriculums`, req, function (error, body) {
-        callback(error, body);
-      });
-    },
-    //#endregion
+	//#region GET /curriculums/:curriculumid
+	/** Returns extended details of a specific curriculum. A user's progress percentage, time spent, and enrollment date can be retrieved by his/her Schoox ID. */
+	getCurriculumDetails: {
+		get: 'curriculums/:curriculumId',
+		args: ['curriculumId', 'options'],
+		query: ['userId', 'anyLanguage'],
+	},
+	//#endregion
 
-    //#region GET /curriculum/:curriculum
+	//#region GET /curriculums/:curriculumid/students
+	/** Returns a list of a curriculum's users with details. */
+	getCurriculumStudents: {
+		get: 'curriculums/:curriculumId/students',
+		args: ['curriculumId', 'options'],
+		query: [
+			'start',
+			'limit',
+			'onlyCompleted',
+			'completionStartDate',
+			'completionEndDate',
+		],
+		format: { onlyCompleted: onlyTrue },
+		// The API answers "No students found" as plain text.
+		response: (body) => (typeof body === 'string' ? [] : body),
+	},
+	//#endregion
 
-    /**
-     * Returns extended details of a specific curriculum. A user's progress percentage, time spent, and enrollment date can be retrieved by his/her Schoox ID.
-     *
-     * @param {string}     curriculumId          The ID of the curriculum.
-     * @param {Object}     [options]             Optional parameters.
-     * @param {number}     [options.userId]      User's ID to retrieve his/her curriculum details.
-     * @param {boolean}    [options.anyLanguage] When set to true, the call will return all courses regardless of language. By default, the value is "false".
-     * @param {Function}   callback              Callback function to handle the response.
-     * @param {string}     callback.error        Error message if any.
-     * @param {Object}     callback.body         Response body containing the extended details of the curriculum.
-     */
-    getCurriculumDetails: function (curriculumId, options, callback) {
-      const req = {
-        userId: options.userId,
-        anyLanguage: options.anyLanguage,
-      };
+	//#region PUT /curriculums/:curriculumid/completeByAdmin
+	/** Marks a curriculum as "completed by Admin" and triggers several actions, such as awarding a curriculum certificate, badge, credits, and updating user's curriculum progress if needed. You can send up to 10 user IDs per call. */
+	completeCurriculumByAdmin: {
+		put: 'curriculums/:curriculumId/completeByAdmin',
+		args: ['curriculumId', 'users', 'options'],
+		query: ['externalIds', 'completedAt'],
+		body: (a) => (Array.isArray(a.users) ? { users: a.users } : a.users),
+	},
+	//#endregion
 
-      schoox._get(`curriculum/${curriculumId}`, req, function (error, body) {
-        callback(error, body);
-      });
-    },
-    //#endregion
+	//#region GET /curriculums/courses
+	/** Returns which Courses belong to which Learning Paths, one row per Learning Path and Course pair. Rows are ordered by curriculum_id, then course_id. Page until a response returns fewer than limit rows. */
+	listCurriculumCourses: {
+		get: 'curriculums/courses',
+		args: ['options'],
+		query: ['start', 'limit', 'status', 'courseId', 'curriculumId'],
+	},
+	//#endregion
 
-    //#region GET /curriculums/:curriculum/students
-
-    /**
-     * Returns a list of a curriculum's users with details.
-     *
-     * @param {string}     curriculumId                     The ID of the curriculum.
-     * @param {Object}     [options]                        Optional parameters.
-     * @param {number}     [options.start]                  Starting position.
-     * @param {number}     [options.limit]                  Number of users to return per request, up to a maximum of 1,000. Defaults to 100.
-     * @param {boolean}    [options.onlyCompleted]          Return only users that have completed the curriculum.
-     * @param {string}     [options.completionStartDate]    Return only users that have completed the curriculum after the given start date (format: YYYY-MM-DD).
-     * @param {string}     [options.completionEndDate]      Return only users that have completed the curriculum before the given end date (format: YYYY-MM-DD).
-     * @param {Function}   callback                         Callback function to handle the response.
-     * @param {string}     callback.error                   Error message if any.
-     * @param {Array}      callback.body                    Response body containing the list of curriculum users with details.
-     */
-
-    getCurriculumStudents: function (curriculumId, options, callback) {
-      const req = {
-        acadId: options.acadId,
-        apikey: options.apikey,
-        start: options.start,
-        limit: options.limit,
-        onlyCompleted: options.onlyCompleted,
-        completionStartDate: options.completionStartDate,
-        completionEndDate: options.completionEndDate,
-      };
-
-      schoox._get(
-        `curriculums/${curriculumId}/students`,
-        req,
-        function (error, body) {
-          callback(error, body);
-        }
-      );
-    },
-    //#endregion
-
-    //#region PUT /curriculums/:curriculumid/completeByAdmin
-
-    /**
-     * Marks a curriculum as "completed by Admin" and triggers several actions, such as awarding a curriculum certificate, badge, credits, and updating user's curriculum progress if needed.
-     *
-     * @param {string}     curriculumId                 The ID of the curriculum.
-     * @param {Array}      users                        Array of users to be marked complete
-     * @param {Object}     options                      Optional parameters.
-     * @param {Array}      options.externalIds          Defines if the user's IDs are external or not.
-     * @param {string}     [options.completedAt]        The date when the curriculum is marked as completed by the Admin, in YYYY-MM-DD date format.
-     * @param {Function}   callback                     Callback function to handle the response.
-     * @param {string}     callback.error               Error message if any.
-     * @param {Object}     callback.body                Response body containing the result of marking the curriculum as completed.
-     */
-
-    completeCurriculumByAdmin: function (
-      curriculumId,
-      users,
-      options,
-      callback
-    ) {
-      const req = {
-        externalIds: options.externalIds,
-        completedAt: options.completedAt,
-      };
-
-      schoox._put(
-        `curriculums/${curriculumId}/completeByAdmin`,
-        req,
-        users,
-        function (error, body) {
-          callback(error, body);
-        }
-      );
-    },
-
-    //#endregion
-  };
+	//#region PUT /curriculums/:curriculumid/obligeToRetake
+	/** Obliges a set of users to retake a Learning Path. You can send up to 10 user IDs per call. */
+	obligeToRetakeCurriculum: {
+		put: 'curriculums/:curriculumId/obligeToRetake',
+		args: ['curriculumId', 'requestObject'],
+		body: 'requestObject',
+	},
+	//#endregion
 };

@@ -1,376 +1,192 @@
-module.exports = function (schoox) {
-  return {
-    //#region GET /courses
+// Endpoint table for the courses module. See api/endpoint.js for the row format.
+const { list, json, onlyTrue } = require('../endpoint');
 
-    /**
-     * Retrieves a list of all courses with extended details.
-     *
-     * @param {Object}      options                        Optional parameters.
-     * @param {number}      [options.userId]               The ID of the user you want to retrieve their course list view.
-     * @param {string}      [options.search]               The search term for filtering courses.
-     * @param {string}      [options.status]               The status of the courses. Available values: "active", "deleted", "archived". Default is "active".
-     * @param {number[]}    [options.skills]               The metrics' IDs for retrieving modules related to the skills.
-     * @param {number}      [options.start]                The starting position for pagination. Default is 0.
-     * @param {number}      [options.limit]                The number of courses to return per request, up to a maximum of 100. Default is 100.
-     * @param {Function}    callback                       Callback function to handle the response.
-     * @param {string}      callback.error                 Error message if any.
-     * @param {Object}      callback.body                  Response body containing the list of courses with extended details.
-     */
+module.exports = {
+	//#region GET /courses
+	/** Retrieves a list of all courses with extended details. */
+	getCourses: {
+		get: 'courses',
+		args: ['options'],
+		query: [
+			'userId',
+			'search',
+			'status',
+			'skills',
+			'ids',
+			'courseExternalId',
+			'start',
+			'limit',
+		],
+		format: { skills: json, ids: list },
+	},
+	//#endregion
 
-    getCourses: function (options, callback) {
-      const req = {
-        userId: options.userId,
-        search: options.search,
-        status: options.status,
-        skills: options.skills,
-        start: options.start,
-        limit: options.limit,
-      };
+	//#region GET /courses/user/:userid
+	/** Returns a list of courses enrolled and created by a specific user. */
+	getUserCourses: {
+		get: 'courses/user/:userId',
+		args: ['userId', 'options'],
+		query: [
+			'external_id',
+			'role',
+			'status',
+			'search',
+			'enrolled',
+			'category_id',
+			'language',
+			'start',
+			'limit',
+		],
+		defaults: { external_id: 'false' },
+	},
+	//#endregion
 
-      schoox._get('courses', req, function (error, body) {
-        callback(error, body);
-      });
-    },
-    //#endregion
+	//#region GET /courses/categories?userId=[userid]
+	/** Returns a list of course categories for a specific user. */
+	getUserCourseCategories: {
+		get: 'courses/categories',
+		args: ['options'],
+		query: ['external_id', 'role', 'userId'],
+	},
+	//#endregion
 
-    //#region GET /courses/user/:userid
+	//#region GET /courses/:courseid
+	/** Returns extended details of a specific course. */
+	getCourseDetails: {
+		get: 'courses/:courseId',
+		args: ['courseId', 'options'],
+		query: ['userId', 'status'],
+	},
+	//#endregion
 
-    /**
-     * Returns a list of courses enrolled and created by a specific user.
-     *
-     * @param {string}     userId                        The ID of the user.
-     * @param {Object}     options                       Optional parameters.
-     * @param {string}     [options.external_id=false]         Sets whether the userId given is the external_id of the User. By default, the value is "false".
-     * @param {string}     [options.role]                Role of the user. Available values are: "student", "professor", and "dropped_out".
-     * @param {string}     [options.status]              Course status. Available values are: "active" and "archived".
-     * @param {string}     [options.search]              Search courses by term.
-     * @param {string}     [options.enrolled]            Filter courses user is enrolled in. Available values are: "true" and "false".
-     * @param {number}     [options.category_id]         Course Category ID.
-     * @param {string}     [options.language]            Filter courses by language. See API documentation for available values.
-     * @param {number}     [options.start]               Starting position.
-     * @param {number}     [options.limit]               Maximum size of retrieved courses.
-     * @param {Function}   callback                      Callback function to handle the response.
-     * @param {string}     callback.error                Error message if any.
-     * @param {Object}      callback.body                 Response body containing the list of courses.
-     */
+	//#region GET /courses/:courseid/students
+	/** Returns a list of enrolled users in a course with their enrolled date, progress percentage, and time spent. */
+	getCourseEnrolledUsers: {
+		get: 'courses/:courseId/students',
+		args: ['courseId', 'options'],
+		query: [
+			'start',
+			'limit',
+			'onlyCompleted',
+			'completionStartDate',
+			'completionEndDate',
+		],
+		format: { onlyCompleted: onlyTrue },
+	},
+	//#endregion
 
-    getUserCourses: function (userId, options, callback) {
-      const req = {
-        acadId: options.acadId,
-        apikey: options.apikey,
-        external_id: options.external_id || 'false',
-        role: options.role,
-        status: options.status,
-        search: options.search,
-        enrolled: options.enrolled,
-        category_id: options.category_id,
-        language: options.language,
-        start: options.start,
-        limit: options.limit,
-      };
+	//#region GET /courses/:courseid/lectures
+	/** Returns a list of lectures in a course. You can retrieve a user's progress percentage, time spent, and number of views for each lecture by his/her Schoox ID. */
+	getCourseLectures: {
+		get: 'courses/:courseId/lectures',
+		args: ['courseId', 'options'],
+		query: ['userId'],
+	},
+	//#endregion
 
-      const url = `courses/user/${userId}`;
+	//#region GET /courses/:courseid/exams
+	/** Returns a list of exams in a course. You can retrieve the date of his/her last attempt, total score and points, as well as the passing or failure status for each exam by his/her Schoox ID. */
+	getCourseExams: {
+		get: 'courses/:courseId/exams',
+		args: ['courseId', 'options'],
+		query: ['userId'],
+	},
+	//#endregion
 
-      schoox._get(url, req, function (error, body) {
-        callback(error, body);
-      });
-    },
-    //#endregion
+	//#region GET /courses/:courseid/coupons
+	/** Returns a list of generated coupons for a specific course. */
+	getCourseCoupons: {
+		get: 'courses/:courseId/coupons',
+		args: ['courseId'],
+	},
+	//#endregion
 
-    //#region GET /courses/categories?userId=[userid]
+	//#region GET /courses/:courseid/coupons/:couponid
+	/** Returns a list of a course's enrolled users for a specific coupon with each user's enrolled date, progress percentage, and time spent. */
+	getCourseCouponEnrolledUsers: {
+		get: 'courses/:courseId/coupons/:couponId',
+		args: ['courseId', 'couponId'],
+	},
+	//#endregion
 
-    /**
-     * Returns a list of course categories for a specific user.
-     *
-     * @param {string}      userId                        The ID of the user.
-     * @param {Object}      options                       Optional parameters.
-     * @param {string}      [options.userId]              User's ID you want to retrieve his/her course details.
-     * @param {string}      [options.external_id]         Sets whether the userId given is the external_id of the User. By default, the value is "false".
-     * @param {string}      [options.role]                Role of the user. Available values are: "student" and "professor".
-     * @param {Function}    callback                      Callback function to handle the response.
-     * @param {string}      callback.error                Error message if any.
-     * @param {Array}       callback.body                 Response body containing the list of course categories.
-     */
+	//#region GET /courses/:courseid/invitations
+	/** Returns a list of all invitations that have been sent for a particular course. */
+	getCourseInvitations: {
+		get: 'courses/:courseId/invitations',
+		args: ['courseId'],
+	},
+	//#endregion
 
-    getUserCourseCategories: function (options, callback) {
-      const req = {
-        external_id: options.external_id,
-        role: options.role,
-        userId: options.userId,
-      };
+	//#region GET /courses/:courseId/skills
+	/** Returns a list of all metrics related to a course. */
+	getCourseSkills: {
+		get: 'courses/:courseId/skills',
+		args: ['courseId'],
+	},
+	//#endregion
 
-      schoox._get(`courses/categories`, req, function (error, body) {
-        callback(error, body);
-      });
-    },
-    //#endregion
+	//#region PUT /courses/:courseid/completeByAdmin
+	/** Marks a course as "completed by Admin". The user's course-progress will be updated, and several actions will be triggered such as awarding a course certificate, badge, and credits. Up to 10 user IDs can be sent per call. */
+	completeCourseByAdmin: {
+		put: 'courses/:courseId/completeByAdmin',
+		args: ['courseId', 'options', 'requestObject'],
+		query: ['externalIds', 'completedAt', 'courseExternalId'],
+		body: (a) => {
+			const body = a.requestObject || {};
+			return {
+				users: body.users || body.userIds,
+				certificatePdfBase64: body.certificatePdfBase64,
+			};
+		},
+	},
+	//#endregion
 
-    //#region GET /courses/:courseid
+	//#region PUT /courses/:courseid/issueCustomCertificate
+	/** Issues a custom certificate for a specific course for a user. */
+	issueCustomCertificate: {
+		put: 'courses/:courseId/issueCustomCertificate',
+		// Also accepts the 2.x form (courseId, requestObject).
+		args: (...input) =>
+			input.length === 2
+				? { courseId: input[0], requestObject: input[1] }
+				: { courseId: input[0], options: input[1], requestObject: input[2] },
+		query: ['courseExternalId'],
+		body: (a) => {
+			const body = a.requestObject || {};
+			return {
+				users: body.users,
+				certificatePdfBase64: body.certificatePdfBase64,
+			};
+		},
+	},
+	//#endregion
 
-    /**
-     * Returns extended details of a specific course.
-     *
-     * @param {string}      courseId                      The ID of the course.
-     * @param {Object}      options                       Optional parameters.
-     * @param {number}      [options.userId]              The ID of the user you want to retrieve their course details.
-     * @param {string}      [options.status]              Course status. Available values are: "active", "deleted", "archived". Default is "active".
-     * @param {Function}    callback                      Callback function to handle the response.
-     * @param {string}      callback.error                Error message if any.
-     * @param {Object}      callback.body                 Response body containing the details of the course.
-     */
+	//#region PUT /courses/:courseid/obligeToRetake
+	/** Obliges a set of users to retake a course. */
+	obligeToRetakeCourse: {
+		put: 'courses/:courseId/obligeToRetake',
+		args: ['courseId', 'requestObject'],
+		body: 'requestObject',
+	},
+	//#endregion
 
-    getCourseDetails: function (courseId, options, callback) {
-      const req = {
-        userId: options.userId,
-        status: options.status,
-      };
+	//#region PUT /courses/:courseid/selfEnroll
+	/** Enrolls one or more users (max. 10/request) in a course on their behalf, as if each user had self-enrolled from the course page. Each user must be allowed to self-enroll. Users who are not are reported as "failed". */
+	selfEnrollUsers: {
+		put: 'courses/:courseId/selfEnroll',
+		args: ['courseId', 'options', 'requestObject'],
+		query: ['externalIds', 'courseExternalId'],
+		body: 'requestObject',
+	},
+	//#endregion
 
-      schoox._get(`courses/${courseId}`, req, function (error, body) {
-        callback(error, body);
-      });
-    },
-    //#endregion
-
-    //#region GET /courses/:courseid/students
-
-    /**
-     * Returns a list of enrolled users in a course with their enrolled date, progress percentage, and time spent.
-     *
-     * @param {string}      courseId                      The ID of the course.
-     * @param {Object}      options                       Optional parameters.
-     * @param {number}      [options.start]               Starting position.
-     * @param {number}      [options.limit]               Number of users to return per request, up to a maximum of 1,000. Defaults to 100.
-     * @param {string}      [options.onlyCompleted]       Return only users that have completed the course.
-     * @param {Function}    callback                      Callback function to handle the response.
-     * @param {string}      callback.error                Error message if any.
-     * @param {Object}      callback.body                 Response body containing the list of enrolled users.
-     */
-
-    getCourseEnrolledUsers: function (courseId, options, callback) {
-      const req = {
-        start: options.start,
-        limit: options.limit,
-        onlyCompleted: options.onlyCompleted,
-      };
-
-      schoox._get(`courses/${courseId}/students`, req, function (error, body) {
-        callback(error, body);
-      });
-    },
-    //#endregion
-
-    //#region GET /courses/:courseid/lectures
-
-    /**
-     * Returns a list of lectures in a course. You can retrieve a user's progress percentage, time spent, and number of views for each lecture by his/her Schoox ID.
-     *
-     * @param {string}      courseId                      The ID of the course.
-     * @param {Object}      options                       Optional parameters.
-     * @param {number}      [options.userId]              The ID of the user you want to retrieve their course details.
-     * @param {Function}    callback                      Callback function to handle the response.
-     * @param {string}      callback.error                Error message if any.
-     * @param {Object}      callback.body                 Response body containing the list of lectures.
-     */
-    getCourseLectures: function (courseId, options, callback) {
-      const req = {
-        userId: options.userId,
-      };
-
-      schoox._get(`courses/${courseId}/lectures`, req, function (error, body) {
-        callback(error, body);
-      });
-    },
-    //#endregion
-
-    //#region GET /courses/:courseid/exams
-
-    /**
-     * Returns a list of exams in a course. You can retrieve the date of his/her last attempt, total score and points, as well as the passing or failure status for each exam by his/her Schoox ID.
-     *
-     * @param {string}     courseId                      The ID of the course.
-     * @param {Object}     options                       Optional parameters.
-     * @param {number}     [options.userId]              The ID of the user you want to retrieve their course details.
-     * @param {Function}   callback                      Callback function to handle the response.
-     * @param {string}     callback.error                Error message if any.
-     * @param {Object}      callback.body                 Response body containing the list of exams.
-     */
-
-    getCourseExams: function (courseId, options, callback) {
-      const req = {
-        userId: options.userId,
-      };
-
-      schoox._get(`courses/${courseId}/exams`, req, function (error, body) {
-        callback(error, body);
-      });
-    },
-    //#endregion
-
-    //#region GET /courses/:courseid/coupons
-
-    /**
-     * Returns a list of generated coupons for a specific course.
-     *
-     * @param {string}     courseId                      The ID of the course.
-     * @param {Function}   callback                      Callback function to handle the response.
-     * @param {string}     callback.error                Error message if any.
-     * @param {Object}      callback.body                 Response body containing the list of coupons.
-     */
-
-    getCourseCoupons: function (courseId, callback) {
-      const req = {};
-
-      schoox._get(`courses/${courseId}/coupons`, req, function (error, body) {
-        callback(error, body);
-      });
-    },
-    //#endregion
-
-    //#region GET /courses/:courseid/coupons/:couponid
-
-    /**
-     * Returns a list of a course's enrolled users for a specific coupon with each user's enrolled date, progress percentage, and time spent.
-     *
-     * @param {string}     courseId                      The ID of the course.
-     * @param {string}     couponId                      The ID of the coupon.
-     * @param {Function}   callback                      Callback function to handle the response.
-     * @param {string}     callback.error                Error message if any.
-     * @param {Array}      callback.body                 Response body containing the list of enrolled users.
-     */
-    getCourseCouponEnrolledUsers: function (courseId, couponId, callback) {
-      const req = {};
-
-      schoox._get(
-        `courses/${courseId}/coupons/${couponId}`,
-        req,
-        function (error, body) {
-          callback(error, body);
-        }
-      );
-    },
-    //#endregion
-
-    //#region GET /courses/:courseid/invitations
-
-    /**
-     * Returns a list of all invitations that have been sent for a particular course.
-     *
-     * @param {string}     courseId                      The ID of the course.
-     * @param {Function}   callback                      Callback function to handle the response.
-     * @param {string}     callback.error                Error message if any.
-     * @param {Array}      callback.body                 Response body containing the list of invitations.
-     */
-    getCourseInvitations: function (courseId, callback) {
-      const req = {};
-
-      schoox._get(
-        `courses/${courseId}/invitations`,
-        req,
-        function (error, body) {
-          callback(error, body);
-        }
-      );
-    },
-    //#endregion
-
-    //#region GET /courses/:courseId/skills
-
-    /**
-     * Returns a list of all metrics related to a course.
-     *
-     * @param {string}     courseId                      The ID of the course.
-     * @param {Function}   callback                      Callback function to handle the response.
-     * @param {string}     callback.error                Error message if any.
-     * @param {Array}      callback.body                 Response body containing the list of skills.
-     */
-    getCourseSkills: function (courseId, callback) {
-      const req = {};
-
-      schoox._get(`courses/${courseId}/skills`, req, function (error, body) {
-        callback(error, body);
-      });
-    },
-    //#endregion
-
-    //#region PUT /courses/:courseid/completeByAdmin
-
-    /**
-     * Marks a course as "completed by Admin". The user's course-progress will be updated,
-     * and several actions will be triggered such as awarding a course certificate, badge, and credits.
-     * Up to 10 user IDs can be sent per call.
-     *
-     * @param {string}     courseId                                 The ID of the course.
-     * @param {Object}     options                                  Optional parameters.
-     * @param {string}     options.externalIds                      Defines if the user IDs given are external or not.
-     *                                                              By default, the value is "false".
-     * @param {Date}       options.completedAt                      Defines the date when the course is marked as completed by the Admin
-     *                                                              in YY-MM-DD date format.
-     * @param {Object}     requestObject                               Request object schema.
-     * @param {Array}      requestObject.userIds                       Array of user IDs.
-     * @param {string}     requestObject.certificatePdfBase64          A custom certificate to be given for the completions made by this call,
-     *                                                              encoded in base64 and up to 5MB.
-     * @param {Function}   callback                                 Callback function to handle the response.
-     * @param {string}     callback.error                           Error message if any.
-     * @param {Object}     callback.body                            Response body containing the result of the operation.
-     */
-
-    completeCourseByAdmin: function (
-      courseId,
-      options,
-      requestObject,
-      callback
-    ) {
-      const req = {
-        externalIds: options.externalIds,
-        completedAt: options.completedAt,
-      };
-
-      const requestObj = {
-        userIds: requestObject.users,
-        certificatePdfBase64: requestObject.certificatePdfBase64,
-      };
-
-      schoox._put(
-        `courses/${courseId}/completeByAdmin`,
-        req,
-        requestObj,
-        function (error, body) {
-          callback(error, body);
-        }
-      );
-    },
-    //#endregion
-
-    //#region PUT /courses/:courseid/issueCustomCertificate
-
-    /**
-     * Issues a custom certificate for a specific course for a user.
-     *
-     * @param {string}     courseId                                     The ID of the course.
-     * @param {Object}     requestObject                                Request object schema.
-     * @param {string}     requestObject.certificatePdfBase64           A custom certificate to be issued for the completions made by this call,
-     *                                                                  encoded in base64 and up to 5MB.
-     * @param {Function}   callback                                     Callback function to handle the response.
-     * @param {string}     callback.error                               Error message if any.
-     * @param {Object}     callback.body                                Response body containing the result of the operation.
-     */
-
-    issueCustomCertificate: function (courseId, requestObject, callback) {
-      const req = {};
-
-      const requestObj = {
-        certificatePdfBase64: requestObject.certificatePdfBase64,
-      };
-
-      schoox._put(
-        `courses/${courseId}/issueCustomCertificate`,
-        req,
-        requestObj,
-        function (error, body) {
-          callback(error, body);
-        }
-      );
-    },
-    //#endregion
-  };
+	//#region PUT /courses/:courseid/selfUnenroll
+	/** Unenrolls one or more users (max. 10/request) from a course they are self-enrolled in, as if each user had unenrolled from the course page. Assigned enrollments cannot be removed this way. */
+	selfUnenrollUsers: {
+		put: 'courses/:courseId/selfUnenroll',
+		args: ['courseId', 'options', 'requestObject'],
+		query: ['externalIds', 'courseExternalId'],
+		body: 'requestObject',
+	},
+	//#endregion
 };
