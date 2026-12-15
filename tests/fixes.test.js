@@ -261,7 +261,7 @@ test('onlyCompleted is only sent when true', async () => {
 	);
 	assert.strictEqual(sent[0].params.onlyCompleted, undefined);
 	assert.strictEqual(sent[1].params.onlyCompleted, undefined);
-	assert.strictEqual(sent[2].params.onlyCompleted, true);
+	assert.strictEqual(sent[2].params.onlyCompleted, 'true');
 	assert.strictEqual(sent[2].params.completionStartDate, '2024-01-01');
 });
 

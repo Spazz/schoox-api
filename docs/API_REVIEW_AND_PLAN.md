@@ -3,7 +3,9 @@
 Reviewed against the live Schoox API documentation at https://app.schoox.com/api-docs on 2026-12-14.
 The docs list 151 endpoints across 15 sections. This wrapper currently has code for 64 of them, and 14 of those 64 have bugs that stop them from working. That puts it at about 40% complete, not the 80% the README says.
 
-**Status: complete.** All 8 phases are done. The package is versioned 3.0.0 but not yet published to npm. All 151 endpoints are implemented, and the unit tests call every one of them. Nothing has been run against the live API yet: use `npm run test:live` with real credentials to check. The optional items in 1.6 (Promise support, bulk limit checks) were not done.
+**Status: complete.** All 8 phases are done. All 151 endpoints are implemented, and the unit tests call every one of them. Nothing has been run against the live API yet: use `npm run test:live` with real credentials to check. Neither 3.0.0 nor 3.1.0 is published to npm yet.
+
+**Update for 3.1.0:** the code template in 2.1 has been replaced. Each file in `api/calls` is now a table with one row per endpoint, and `api/endpoint.js` turns the rows into methods. Methods return a Promise when no callback is given (the Promise support from 1.6). axios was replaced by Node's built-in `fetch`, and `api/schoox.d.ts` holds the type definitions. Every method name and signature is unchanged: a recording of all 202 requests the tests send was identical before and after the change. The bulk limit checks from 1.6 were not done.
 
 Part 1 lists what should change in the existing code. Part 2 is the plan to finish the wrapper. All new code follows the format that `users.js` and `dashboard.js` already use. Appendix A has every endpoint and its status.
 
@@ -85,7 +87,7 @@ These were confirmed by running each method against stubbed HTTP helpers (no net
 
 ## Part 2: Plan to finish the wrapper
 
-### 2.1 Code template (follow this exactly)
+### 2.1 Code template (used for 3.0; replaced by endpoint tables in 3.1)
 
 New methods should look like the existing `users.js` and `dashboard.js` methods: tabs, a `//#region VERB /path` block, JSDoc with aligned columns, a `req` object that names each query parameter, and the `function (error, body) { callback(error, body); }` wrapper.
 

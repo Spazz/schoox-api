@@ -22,6 +22,7 @@ Covers all 151 endpoints in the Schoox API documentation (checked December 2026)
 ## Prerequisites
 
 - Node.js 18 or newer
+- No other dependencies
 
 ## Install
 
@@ -37,9 +38,14 @@ const Schoox = require('schoox-api-wrapper');
 // The ID and key below are the public sample values from the Schoox API docs.
 const api = new Schoox('226581108', '9d3419535b0c8d76f7f6f72800f62f92');
 
+// With a Promise (inside an async function)
+const usage = await api.usage.getUsage();
+console.log(usage); // { availableCalls: 2000, until: '2000-01-01T01:01:01+00:00' }
+
+// Or with a callback
 api.usage.getUsage((err, data) => {
 	if (err) return console.error(err.status, err.message);
-	console.log(data); // { availableCalls: 2000, until: '2000-01-01T01:01:01+00:00' }
+	console.log(data);
 });
 ```
 
@@ -55,12 +61,16 @@ new Schoox(acadId, apiKey, env, options);
 | `apiKey`        | Your academy API key. It is sent in the `X-API-KEY` header, never in the URL.        |
 | `env`           | `"prod"` (default), `"stage"`, or a full base URL such as `"https://api.schoox.com/v1"`. |
 | `options.debug` | `true` logs the method and path of every request.                                   |
+| `options.fetch` | A `fetch` function to use instead of Node's built-in one, for a proxy or a timeout. See [Proxies and timeouts](#proxies-and-timeouts). |
 
-### Callbacks and errors
+### Promises, callbacks and errors
 
-Every method takes a Node-style callback as its last argument: `callback(error, body)`.
+Every method works both ways:
 
-When a call fails, `error` is an `Error` with these extra fields:
+- **Without a callback** it returns a Promise of the response body. A failed call rejects the Promise.
+- **With a callback** as the last argument it calls `callback(error, body)` and returns nothing. The callback can come right after the last argument you use, so `api.users.getUsers(callback)` works.
+
+When a call fails, the error is an `Error` with these extra fields:
 
 | Field          | Description                                                       |
 | -------------- | ----------------------------------------------------------------- |
@@ -68,16 +78,40 @@ When a call fails, `error` is an `Error` with these extra fields:
 | `error.method` | HTTP method of the failed request.                                |
 | `error.url`    | Path of the failed request, for example `users/123`.              |
 | `error.data`   | Response body, if any. `error.message` holds its text.            |
+| `error.cause`  | The original error, for network errors.                           |
 
 ### Rate limits
 
 Schoox counts calls per API key in one-minute windows. Any endpoint can return `429 Too Many Requests` once the limit is reached, including `usage.getUsage`, which also counts against the limit.
 
 ```js
-api.users.getUsers({ limit: 100 }, (err, users) => {
-	if (err && err.status === 429) {
+try {
+	const users = await api.users.getUsers({ limit: 100 });
+} catch (err) {
+	if (err.status === 429) {
 		// Wait for the next one-minute window, then retry.
 	}
+}
+```
+
+### Proxies and timeouts
+
+Requests go through Node's built-in `fetch`. Unlike axios (used before 3.1), it does not read the `HTTP_PROXY` and `HTTPS_PROXY` environment variables on most Node versions. To use a proxy, pass your own `fetch`, for example with the `undici` package:
+
+```js
+const { ProxyAgent, fetch } = require('undici');
+
+const agent = new ProxyAgent('http://proxy.example.com:8080');
+const api = new Schoox(acadId, apiKey, 'prod', {
+	fetch: (url, init) => fetch(url, { ...init, dispatcher: agent }),
+});
+```
+
+There is no timeout by default. To add one:
+
+```js
+const api = new Schoox(acadId, apiKey, 'prod', {
+	fetch: (url, init) => fetch(url, { ...init, signal: AbortSignal.timeout(30000) }),
 });
 ```
 
@@ -88,9 +122,9 @@ Methods take their arguments in this order, leaving out any the endpoint does no
 1. IDs from the path (`userId`, `courseId`, ...)
 2. `options`: query parameters, always optional
 3. `requestObject`: the request body
-4. `callback`
+4. `callback`, optional
 
-All methods are documented with JSDoc, so your editor shows each parameter. Field names match the Schoox docs.
+Type definitions in `api/schoox.d.ts` give VS Code and TypeScript hints for every method and parameter. Field names match the Schoox docs.
 
 ## Modules
 
@@ -186,6 +220,16 @@ api.groups.addUserstoGroup(5, [123, 456], callback);
 api.usage.getUsage(callback);
 ```
 
+## Upgrading from 3.0
+
+Version 3.1.0 changes nothing you need to update. Every method sends the same request as in 3.0.0. What is new:
+
+- **Promises.** Leave out the callback and a method returns a Promise.
+- **No dependencies.** axios was replaced by Node's built-in `fetch`. If you relied on the `HTTPS_PROXY` environment variable, see [Proxies and timeouts](#proxies-and-timeouts).
+- **Type definitions** for editor hints.
+- **IDs in paths are encoded.** A `%`, `/`, `?` or `#` in an ID or title used in the path is now sent encoded, so a unit title like `Store #12` reaches the right endpoint. Other values are sent as before.
+- **`error.cause`** holds the original error for network errors.
+
 ## Upgrading from 2.x
 
 Version 3.0.0 fixes several methods that did not work and changes a few behaviors:
@@ -229,6 +273,8 @@ $env:SCHOOX_ACAD_ID = "your academy id"
 $env:SCHOOX_API_KEY = "your api key"
 npm run test:live
 ```
+
+Each file in `api/calls` is a table with one row per endpoint. `api/endpoint.js` explains the row format and turns the tables into methods. To add an endpoint, add a row to the right table, a test in `tests/`, and its types to `api/schoox.d.ts`.
 
 Format the code with Prettier:
 

@@ -9,7 +9,7 @@ test('sends the API key in the X-API-KEY header and acadId in the query string',
 	await call((cb) => api._get('usage', { foo: 1 }, cb));
 
 	assert.strictEqual(sent[0].headers['X-API-KEY'], 'secret-key');
-	assert.deepStrictEqual(sent[0].params, { foo: 1, acadId: '123' });
+	assert.deepStrictEqual(sent[0].params, { foo: '1', acadId: '123' });
 	assert.strictEqual(sent[0].params.apikey, undefined);
 	assert.strictEqual(sent[0].method, 'get');
 	assert.strictEqual(sent[0].url, 'usage');
@@ -53,7 +53,7 @@ test('every verb passes back response.data', async () => {
 		sent.map((c) => c.method),
 		['get', 'put', 'post', 'delete'],
 	);
-	assert.deepStrictEqual(sent[2].params, { q: 1, acadId: '123' });
+	assert.deepStrictEqual(sent[2].params, { q: '1', acadId: '123' });
 	assert.deepStrictEqual(sent[2].data, { x: 1 });
 	assert.strictEqual('data' in sent[0], false);
 });
